@@ -3,177 +3,389 @@
   "type": "device",
   "name": "Neato Botvac",
   "description": {
-    "en": "Neato robot vacuums: start, pause, return to dock, battery, map",
-    "fr": "Intégration Neato Botvac pour Gladys Assistant.",
-    "de": "Neato Botvac-Integration für Gladys Assistant.",
-    "es": "Integración de Neato Botvac para Gladys Assistant."
+    "en": "Control your Neato robot vacuums: start, pause, dock, battery",
+    "fr": "Pilotez vos aspirateurs Neato : démarrage, pause, retour base, batterie",
+    "de": "Steuern Sie Ihre Neato-Saugroboter: Start, Pause, Station, Akku",
+    "es": "Controla tus robots aspiradores Neato: inicio, pausa, base, batería"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-neato-botvac:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-neato-botvac/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the e-mail and password of your Neato account (the one of the Neato app). Your robots are found automatically.",
+        "fr": "Connectez-vous avec l'e-mail et le mot de passe de votre compte Neato (celui de l'application Neato). Vos robots sont trouvés automatiquement.",
+        "de": "Melden Sie sich mit E-Mail und Passwort Ihres Neato-Kontos an (wie in der Neato-App). Ihre Roboter werden automatisch gefunden.",
+        "es": "Inicia sesión con el correo y la contraseña de tu cuenta Neato (la de la app Neato). Tus robots se encuentran automáticamente."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.neatorobotics.com/",
+          "label": {
+            "en": "Neato Robotics",
+            "fr": "Neato Robotics",
+            "de": "Neato Robotics",
+            "es": "Neato Robotics"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "text",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "you@example.com",
+        "fr": "vous@exemple.fr",
+        "de": "sie@beispiel.de",
+        "es": "tu@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the robots are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des robots, en secondes (une minute minimum).",
+        "de": "Wie oft die Roboter gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de los robots, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "cleaning_finished",
+      "label": {
+        "en": "Cleaning finished",
+        "fr": "Nettoyage terminé",
+        "de": "Reinigung beendet",
+        "es": "Limpieza terminada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A robot finished its cleaning run.",
+        "fr": "Un robot a terminé son nettoyage.",
+        "de": "Ein Roboter hat seine Reinigung beendet.",
+        "es": "Un robot ha terminado su limpieza."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "robot",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Robot name",
+            "fr": "Nom du robot",
+            "de": "Name des Roboters",
+            "es": "Nombre del robot"
+          }
+        }
+      ]
+    },
+    {
+      "key": "robot_error",
+      "label": {
+        "en": "Robot error",
+        "fr": "Erreur du robot",
+        "de": "Roboterfehler",
+        "es": "Error del robot"
+      },
+      "description": {
+        "en": "A robot reports an error or an alert (stuck, dust bin full...).",
+        "fr": "Un robot signale une erreur ou une alerte (coincé, bac plein...).",
+        "de": "Ein Roboter meldet einen Fehler oder Alarm (festgefahren, Behälter voll...).",
+        "es": "Un robot informa de un error o alerta (atascado, depósito lleno...)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "robot",
+          "type": "string",
+          "label": {
+            "en": "Robot name",
+            "fr": "Nom du robot",
+            "de": "Name des Roboters",
+            "es": "Nombre del robot"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "start_cleaning",
+      "label": {
+        "en": "Start cleaning",
+        "fr": "Démarrer le nettoyage",
+        "de": "Reinigung starten",
+        "es": "Iniciar la limpieza"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Start a house cleaning, or resume a paused one.",
+        "fr": "Lance un nettoyage de la maison, ou reprend un nettoyage en pause.",
+        "de": "Startet eine Hausreinigung oder setzt eine pausierte fort.",
+        "es": "Inicia una limpieza de la casa o reanuda una en pausa."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": false,
+          "default": "turbo",
+          "options": [
+            {
+              "value": "eco",
+              "label": {
+                "en": "Eco",
+                "fr": "Éco",
+                "de": "Eco",
+                "es": "Eco"
+              }
+            },
+            {
+              "value": "turbo",
+              "label": {
+                "en": "Turbo",
+                "fr": "Turbo",
+                "de": "Turbo",
+                "es": "Turbo"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "done",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "pause_cleaning",
+      "label": {
+        "en": "Pause cleaning",
+        "fr": "Mettre en pause",
+        "de": "Reinigung pausieren",
+        "es": "Pausar la limpieza"
+      },
+      "description": {
+        "en": "Pause the current cleaning of a robot.",
+        "fr": "Met en pause le nettoyage en cours d'un robot.",
+        "de": "Pausiert die laufende Reinigung eines Roboters.",
+        "es": "Pausa la limpieza en curso de un robot."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "done",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "return_to_dock",
+      "label": {
+        "en": "Return to dock",
+        "fr": "Retour à la base",
+        "de": "Zur Station fahren",
+        "es": "Volver a la base"
+      },
+      "description": {
+        "en": "Send a robot back to its charging dock.",
+        "fr": "Renvoie un robot sur sa base de charge.",
+        "de": "Schickt einen Roboter zur Ladestation zurück.",
+        "es": "Envía un robot de vuelta a su base de carga."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "done",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "robot",
+      "label": {
+        "en": "Neato robot",
+        "fr": "Robot Neato",
+        "de": "Neato-Roboter",
+        "es": "Robot Neato"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Battery, state and start, pause, dock shortcuts of a robot.",
+        "fr": "Batterie, état et raccourcis démarrer, pause, base d'un robot.",
+        "de": "Akku, Status und Start-, Pause-, Stationstasten eines Roboters.",
+        "es": "Batería, estado y atajos de inicio, pausa y base de un robot."
+      },
+      "icon": "wind",
+      "settings": [
+        {
+          "key": "vacuum",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }
