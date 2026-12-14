@@ -12,6 +12,12 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Neato Botvac integration, created from the Gladys JavaScript template.
+- Neato Botvac robot vacuums through the Neato cloud: one device per robot with battery, cleaning (start, resume, pause) and return to dock.
+- Scene triggers _Cleaning finished_ and _Robot error_, scene actions _Start cleaning_, _Pause cleaning_ and _Return to dock_, and the _Neato robot_ dashboard widget.
+- "Test the connection" button in the configuration, documentation in English, French, German and Spanish.
+
+### Changed
+
+- Removed the demonstration devices, weather driver and example scene/widget entries of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/commits/main

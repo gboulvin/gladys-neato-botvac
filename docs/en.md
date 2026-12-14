@@ -1,20 +1,30 @@
 # Neato Botvac
 
-Neato robot vacuums: start, pause, return to dock, battery, map
+Control your Neato robot vacuums from Gladys: start, pause, return to the dock and battery level.
 
 ## Installation
 
-1. In Gladys, open **Integrations**, then the external integrations store.
-2. Search for **Neato Botvac** and click **Install**.
-3. Wait for the container to start: the integration shows up in the list.
+In Gladys, open **Integrations**, then the external integrations store, search for **Neato Botvac** and click **Install**. Wait for the container to start.
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab and enter the e-mail and the password of your Neato account (the one of the Neato app), then save. The robots of the account are found automatically; use **Test the connection** to check. The refresh interval (60 s minimum) sets how often the robots are read.
+
+The integration works through the Neato **cloud** (no local connection): the robots must be online in the Neato app. The password is only sent to Neato and is never written in the logs.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Each robot appears as a device with three features: **Battery** (percent), **Cleaning** (on starts or resumes a cleaning, off pauses it) and **Return to dock**. Add them to your dashboards from the device page.
+
+The cleaning map of the Neato app is not available in Gladys yet.
+
+## Scenes and dashboards
+
+**Triggers**: _Cleaning finished_ and _Robot error_ (stuck, dust bin full...), with a robot filter and the variables `robot` and `error`.
+
+**Actions**: _Start cleaning_ (eco or turbo mode, resumes a paused cleaning), _Pause cleaning_ and _Return to dock_.
+
+**Widget** _Neato robot_: battery, state and the start, pause and dock buttons of the robot chosen in the widget settings.
 
 ## Help
 
