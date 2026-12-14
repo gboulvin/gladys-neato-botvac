@@ -20,4 +20,8 @@ the notes of the version's GitHub Release.
 
 - Removed the demonstration devices, weather driver and example scene/widget entries of the template.
 
+### Fixed
+
+- Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
+
 [Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/commits/main
