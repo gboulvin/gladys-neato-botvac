@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Added
 
 - Neato Botvac robot vacuums through the Neato cloud: one device per robot with battery, cleaning (start, resume, pause) and return to dock.
@@ -24,4 +26,5 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-neato-botvac/releases/tag/v1.1.0
