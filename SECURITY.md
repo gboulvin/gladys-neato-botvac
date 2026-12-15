@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of the Neato Botvac integration receives security fixes. Update
+Only the latest release of the Neato Botvac (Vacuula) integration receives security fixes. Update
 the integration from Gladys before reporting a problem.
 
 ## Reporting a vulnerability

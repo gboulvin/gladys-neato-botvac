@@ -85,7 +85,7 @@ test/                             node --test, against the SDK's fake Gladys (in
 
 ## Objectif
 
-Cette intégration s'appelle **Neato Botvac**. Intégration Neato Botvac pour Gladys Assistant.
+Cette intégration s'appelle **Neato Botvac (Vacuula)**. Intégration Neato Botvac pour Gladys Assistant, via le serveur local Vacuula (le cloud Neato a été arrêté fin 2025).
 
 Cahier des charges écrit au lancement du projet :
 

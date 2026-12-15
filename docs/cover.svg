@@ -1,12 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
   <rect width="800" height="534" fill="#0b2a4a"/>
-  <rect y="400" width="800" height="134" fill="#0f355e"/>
-  <circle cx="400" cy="215" r="125" fill="#1b4f87"/>
-  <circle cx="400" cy="215" r="105" fill="#e8eef5"/>
-  <circle cx="400" cy="215" r="70" fill="#c9d6e4"/>
-  <circle cx="400" cy="215" r="28" fill="#0b2a4a"/>
-  <circle cx="400" cy="215" r="12" fill="#2ecc71"/>
-  <path d="M310 135 A120 120 0 0 1 490 135" fill="none" stroke="#ff7a1a" stroke-width="10" stroke-linecap="round"/>
-  <text x="400" y="440" font-family="Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#ffffff" text-anchor="middle">Neato Botvac</text>
-  <text x="400" y="490" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#9ec3e8" text-anchor="middle">Gladys Assistant</text>
+  <rect y="372" width="800" height="162" fill="#0f355e"/>
+  <!-- Robot vacuum, seen from above -->
+  <circle cx="300" cy="190" r="118" fill="#1b4f87"/>
+  <circle cx="300" cy="190" r="100" fill="#e8eef5"/>
+  <circle cx="300" cy="190" r="66" fill="#c9d6e4"/>
+  <circle cx="300" cy="190" r="26" fill="#0b2a4a"/>
+  <circle cx="300" cy="190" r="11" fill="#2ecc71"/>
+  <path d="M215 115 A114 114 0 0 1 385 115" fill="none" stroke="#ff7a1a" stroke-width="10" stroke-linecap="round"/>
+  <!-- Local link: robot to the home server -->
+  <path d="M432 190 H530" fill="none" stroke="#9ec3e8" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 18"/>
+  <!-- Home server (house with a server inside) -->
+  <path d="M548 178 L620 118 L692 178 V268 H548 Z" fill="#e8eef5"/>
+  <path d="M536 182 L620 112 L704 182" fill="none" stroke="#ff7a1a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="584" y="180" width="72" height="22" rx="4" fill="#1b4f87"/>
+  <rect x="584" y="210" width="72" height="22" rx="4" fill="#1b4f87"/>
+  <rect x="584" y="240" width="72" height="22" rx="4" fill="#1b4f87"/>
+  <circle cx="644" cy="191" r="4" fill="#2ecc71"/>
+  <circle cx="644" cy="221" r="4" fill="#2ecc71"/>
+  <circle cx="644" cy="251" r="4" fill="#2ecc71"/>
+  <!-- Name -->
+  <text x="400" y="438" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff" text-anchor="middle">Neato Botvac <tspan fill="#ff7a1a">(Vacuula)</tspan></text>
+  <text x="400" y="490" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#9ec3e8" text-anchor="middle">Gladys Assistant · local</text>
 </svg>
