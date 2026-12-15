@@ -12,14 +12,15 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 
 const logger = createLogger({ name: 'scenes' });
 
-// Neato cleaning modes: 1 eco, 2 turbo.
-export const CLEANING_MODES = { eco: 1, turbo: 2 };
+// Cleaning modes of the `mode` field (the client translates them per robot
+// generation).
+export const CLEANING_MODES = ['eco', 'turbo'];
 
 export const SCENE_ACTIONS = {
   async start_cleaning({ fields, service }) {
     logger.info(`Scene action start_cleaning <- ${fields.device}`);
     await service.start(fields.device, {
-      mode: CLEANING_MODES[fields.mode] ?? CLEANING_MODES.turbo,
+      mode: CLEANING_MODES.includes(fields.mode) ? fields.mode : 'turbo',
     });
     return { done: true };
   },

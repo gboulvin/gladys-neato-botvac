@@ -219,6 +219,6 @@ test('every user-facing manifest text exists in en, fr, de and es', () => {
   assert.deepEqual(missing, []);
 });
 
-test('the integration only needs the cloud', () => {
-  assert.deepEqual(manifest.transports, ['cloud']);
+test('the integration only talks to the local network (the Vacuula server)', () => {
+  assert.deepEqual(manifest.transports, ['local']);
 });

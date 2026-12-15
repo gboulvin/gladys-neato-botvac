@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { NeatoClient } from '../src/neato.js';
+import { VacuulaClient } from '../src/vacuula.js';
 import { RobotService, SCENE_TRIGGER, humanizeCode } from '../src/devices/index.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { ROBOT_WIDGET, WIDGETS, describeState } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
-import { createFakeNeato } from './fixtures.js';
+import { GEN3_SERIAL, GEN4_SERIAL, createFakeVacuula } from './fixtures.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
@@ -17,21 +17,23 @@ const keysOf = (list) => (list ?? []).map((entry) => entry.key);
 const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
 
 async function setup() {
-  const neato = createFakeNeato();
+  const neato = createFakeVacuula();
   const gladys = createFakeGladys();
-  const client = new NeatoClient({ fetchImpl: neato.fetch });
+  const client = new VacuulaClient({ fetchImpl: neato.fetch });
   const service = new RobotService(gladys, client);
-  service.setCredentials('a@b.c', 'good');
+  service.setServer('192.168.1.20:8050');
   const devices = await service.discover();
   return { neato, gladys, service, devices, id: devices[0].external_id };
 }
 
 test('discovery publishes one valid device per robot, keyed by serial', async () => {
   const { gladys, devices, id } = await setup();
-  assert.equal(devices.length, 1);
-  assert.equal(id, gladys.externalIds('vacuum', 'OPS12345').device);
+  assert.equal(devices.length, 2);
+  assert.equal(id, gladys.externalIds('vacuum', GEN3_SERIAL).device);
+  assert.equal(devices[0].name, 'Rosie');
+  assert.equal(devices[1].name, `Neato ${GEN4_SERIAL}`);
   await gladys.publishDiscoveredDevices(devices); // the fake refuses a feature without min/max...
-  for (const feature of devices[0].features) {
+  for (const feature of devices.flatMap((device) => device.features)) {
     assert.ok(Number.isFinite(feature.min) && Number.isFinite(feature.max), feature.name);
     assert.equal(typeof feature.read_only, 'boolean');
     assert.equal(typeof feature.has_feedback, 'boolean');
@@ -40,8 +42,8 @@ test('discovery publishes one valid device per robot, keyed by serial', async ()
 
 test('refresh publishes the battery and the cleaning state', async () => {
   const { neato, gladys, service, id } = await setup();
-  neato.state = { state: 2, action: 1, details: { charge: 61 } };
-  await service.refresh('OPS12345');
+  neato.state = { result: 'ok', state: 2, action: 1, details: { charge: 61 } };
+  await service.refresh(GEN3_SERIAL);
   assert.equal(gladys.fake.lastState(`${id}:battery`), 61);
   assert.equal(gladys.fake.lastState(`${id}:cleaning`), 1);
 });
@@ -49,17 +51,17 @@ test('refresh publishes the battery and the cleaning state', async () => {
 test('triggers fire on transitions only, and carry declared keys', async () => {
   const { neato, gladys, service } = await setup();
   neato.state = { state: 2, action: 1, details: { charge: 70 } };
-  await service.refresh('OPS12345');
+  await service.refresh(GEN3_SERIAL);
   assert.equal(gladys.fake.sceneEvents.length, 0, 'first read, nothing finished');
   neato.state = { state: 1, action: 0, details: { charge: 60 } };
-  await service.refresh('OPS12345');
-  await service.refresh('OPS12345');
+  await service.refresh(GEN3_SERIAL);
+  await service.refresh(GEN3_SERIAL);
   assert.equal(gladys.fake.sceneEvents.length, 1);
   assert.equal(gladys.fake.sceneEvents[0].key, SCENE_TRIGGER.CLEANING_FINISHED);
 
   neato.state = { state: 4, error: 'ui_error_dust_bin_full', details: {} };
-  await service.refresh('OPS12345');
-  await service.refresh('OPS12345');
+  await service.refresh(GEN3_SERIAL);
+  await service.refresh(GEN3_SERIAL);
   const errors = gladys.fake.sceneEvents.filter((e) => e.key === SCENE_TRIGGER.ROBOT_ERROR);
   assert.equal(errors.length, 1, 'one event per new error');
   assert.equal(errors[0].data.error, 'dust bin full');
@@ -77,11 +79,13 @@ test('feature commands start, resume, pause and dock the robot', async () => {
   await service.setValue(device, { external_id: `${id}:cleaning` }, 1);
   assert.ok(neato.calls.some((c) => c.cmd === 'startCleaning'));
   neato.state = { state: 3, action: 1, details: {} };
-  await service.refresh('OPS12345');
+  await service.refresh(GEN3_SERIAL);
   await service.setValue(device, { external_id: `${id}:cleaning` }, 1);
   assert.ok(neato.calls.some((c) => c.cmd === 'resumeCleaning'));
   await service.setValue(device, { external_id: `${id}:cleaning` }, 0);
   assert.ok(neato.calls.some((c) => c.cmd === 'pauseCleaning'));
+  neato.state = { state: 3, action: 1, details: {} };
+  await service.refresh(GEN3_SERIAL);
   await service.setValue(device, { external_id: `${id}:dock` }, 1);
   assert.ok(neato.calls.some((c) => c.cmd === 'sendToBase'));
   await assert.rejects(service.setValue(device, { external_id: `${id}:nope` }, 1));
@@ -89,9 +93,9 @@ test('feature commands start, resume, pause and dock the robot', async () => {
 
 test('an offline robot is flagged and does not throw', async () => {
   const { neato, service } = await setup();
-  neato.offline = true;
-  assert.equal(await service.refresh('OPS12345'), undefined);
-  assert.ok(service.offline.has('OPS12345'));
+  neato.robots[GEN3_SERIAL].connected = false;
+  assert.equal(await service.refresh(GEN3_SERIAL), undefined);
+  assert.ok(service.offline.has(GEN3_SERIAL));
 });
 
 test('the poller reads at the refresh interval of the config', async (t) => {
@@ -113,6 +117,8 @@ test('scene actions run the commands and return declared outputs', async () => {
     service,
   });
   assert.equal(neato.calls.find((c) => c.cmd === 'startCleaning').params.mode, 1);
+  await SCENE_ACTIONS.start_cleaning({ fields: { device: id, mode: 'bogus' }, service });
+  assert.equal(neato.calls.findLast((c) => c.cmd === 'startCleaning').params.mode, 2);
   await SCENE_ACTIONS.pause_cleaning({ fields: { device: id }, service });
   await SCENE_ACTIONS.return_to_dock({ fields: { device: id }, service });
   assert.ok(['pauseCleaning', 'sendToBase'].every((cmd) => neato.calls.some((c) => c.cmd === cmd)));
@@ -125,7 +131,7 @@ test('scene actions run the commands and return declared outputs', async () => {
 
 test('the widget content is valid, live and its buttons work', async () => {
   const { neato, gladys, service, devices, id } = await setup();
-  await service.refresh('OPS12345');
+  await service.refresh(GEN3_SERIAL);
   const widget = WIDGETS[ROBOT_WIDGET];
   const content = await widget.get(gladys, { settings: { vacuum: id }, service });
   assert.deepEqual(validateWidgetContent(content), []);
@@ -155,4 +161,44 @@ test('describeState covers every state', () => {
 
 test('humanizeCode strips the prefix', () => {
   assert.equal(humanizeCode('ui_alert_dust_bin_full'), 'dust bin full');
+});
+
+test('a robot disconnected from Vacuula is flagged offline at discovery', async () => {
+  const neato = createFakeVacuula();
+  neato.robots[GEN4_SERIAL].connected = false;
+  const service = new RobotService(
+    createFakeGladys(),
+    new VacuulaClient({ fetchImpl: neato.fetch }),
+  );
+  service.setServer('192.168.1.20:8050');
+  await service.discover();
+  assert.ok(service.offline.has(GEN4_SERIAL));
+  assert.ok(!service.offline.has(GEN3_SERIAL));
+});
+
+test('return to dock pauses a cleaning robot first', async () => {
+  const { neato, service, id } = await setup();
+  neato.state = { result: 'ok', state: 2, action: 1, details: {} };
+  await service.refresh(GEN3_SERIAL);
+  neato.calls.length = 0;
+  await service.returnToDock(id);
+  assert.deepEqual(
+    neato.calls.map((c) => c.cmd),
+    ['pauseCleaning', 'sendToBase', 'getRobotState'],
+  );
+});
+
+test('a Gen4 robot goes through the same service', async () => {
+  const { neato, gladys, service, devices } = await setup();
+  const gen4 = devices[1].external_id;
+  neato.gen4State = { state: 'busy', action: 'cleaning', details: { charge: 42 } };
+  await service.refresh(GEN4_SERIAL);
+  assert.equal(gladys.fake.lastState(`${gen4}:battery`), 42);
+  assert.equal(gladys.fake.lastState(`${gen4}:cleaning`), 1);
+  await service.pause(gen4);
+  assert.ok(neato.calls.some((c) => c.ability === 'cleaning.pause'));
+  neato.gen4State = { state: 'idle', details: { charge: 42 } };
+  await service.refresh(GEN4_SERIAL);
+  const finished = gladys.fake.sceneEvents.filter((e) => e.key === SCENE_TRIGGER.CLEANING_FINISHED);
+  assert.equal(finished.length, 1);
 });

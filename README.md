@@ -1,6 +1,6 @@
 # Neato Botvac
 
-Neato robot vacuums: start, pause, return to dock, battery, map
+Neato Botvac robot vacuums: start, pause, return to dock, battery, through [Vacuula](https://github.com/vacuula/vacuula), the local server that replaces the Neato cloud (shut down at the end of 2025).
 
 _Intégration Neato Botvac pour Gladys Assistant._
 
