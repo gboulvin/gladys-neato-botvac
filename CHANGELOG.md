@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- The integration is renamed _Neato Botvac (Vacuula)_, with a new cover showing the robot linked to the local server.
+
 ## [1.2.0] - 2026-12-15
 
 ### Changed

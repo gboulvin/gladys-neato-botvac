@@ -1,4 +1,4 @@
-# Neato Botvac
+# Neato Botvac (Vacuula)
 
 Steuern Sie Ihre Neato-Botvac-Saugroboter aus Gladys: Start, Pause, Rückkehr zur Station und Akkustand.
 
@@ -14,7 +14,7 @@ Von Vacuula unterstützte Roboter: Botvac D3, D4, D5, D6, D7 (Generation 3) und 
 
 ## Installation
 
-Öffnen Sie in Gladys **Integrationen**, dann den Store der externen Integrationen, suchen Sie **Neato Botvac** und klicken Sie auf **Installieren**. Warten Sie, bis der Container gestartet ist.
+Öffnen Sie in Gladys **Integrationen**, dann den Store der externen Integrationen, suchen Sie **Neato Botvac (Vacuula)** und klicken Sie auf **Installieren**. Warten Sie, bis der Container gestartet ist.
 
 ## Konfiguration
 

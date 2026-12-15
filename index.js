@@ -107,7 +107,7 @@ gladys.handleShutdown((signal) => {
   logger.info(`Received ${signal} -> graceful shutdown`);
 });
 
-logger.info('Starting the Neato Botvac integration...');
+logger.info('Starting the Neato Botvac (Vacuula) integration...');
 gladys.connect().catch((err) => {
   logger.error('Initial connection failed', err);
   process.exit(1);

@@ -1,4 +1,4 @@
-# Neato Botvac
+# Neato Botvac (Vacuula)
 
 Controla tus robots aspiradores Neato Botvac desde Gladys: inicio, pausa, vuelta a la base y nivel de batería.
 
@@ -14,7 +14,7 @@ Robots compatibles con Vacuula: Botvac D3, D4, D5, D6, D7 (generación 3) y D8, 
 
 ## Instalación
 
-En Gladys, abre **Integraciones**, luego la tienda de integraciones externas, busca **Neato Botvac** y pulsa **Instalar**. Espera a que arranque el contenedor.
+En Gladys, abre **Integraciones**, luego la tienda de integraciones externas, busca **Neato Botvac (Vacuula)** y pulsa **Instalar**. Espera a que arranque el contenedor.
 
 ## Configuración
 

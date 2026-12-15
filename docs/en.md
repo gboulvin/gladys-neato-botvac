@@ -1,4 +1,4 @@
-# Neato Botvac
+# Neato Botvac (Vacuula)
 
 Control your Neato Botvac robot vacuums from Gladys: start, pause, return to dock and battery level.
 
@@ -14,7 +14,7 @@ Robots supported by Vacuula: Botvac D3, D4, D5, D6, D7 (generation 3) and D8, D9
 
 ## Install
 
-In Gladys, open **Integrations**, then the external integrations store, look for **Neato Botvac** and click **Install**. Wait for the container to start.
+In Gladys, open **Integrations**, then the external integrations store, look for **Neato Botvac (Vacuula)** and click **Install**. Wait for the container to start.
 
 ## Configuration
 

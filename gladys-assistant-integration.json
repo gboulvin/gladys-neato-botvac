@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Neato Botvac",
+  "name": "Neato Botvac (Vacuula)",
   "description": {
     "en": "Neato Botvac robot vacuums through Vacuula: start, pause, dock, battery",
     "fr": "Aspirateurs Neato Botvac via Vacuula : démarrage, pause, base, batterie",
