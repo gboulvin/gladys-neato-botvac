@@ -35,22 +35,22 @@ export const MESSAGE = {
     es: 'El robot vuelve a su base.',
   },
   notConfigured: {
-    en: 'Enter your Neato e-mail and password first.',
-    fr: "Renseignez d'abord l'e-mail et le mot de passe Neato.",
-    de: 'Geben Sie zuerst E-Mail und Passwort von Neato ein.',
-    es: 'Introduce primero el correo y la contraseña de Neato.',
+    en: 'Enter the address of your Vacuula server first.',
+    fr: "Renseignez d'abord l'adresse de votre serveur Vacuula.",
+    de: 'Geben Sie zuerst die Adresse Ihres Vacuula-Servers ein.',
+    es: 'Introduce primero la dirección de tu servidor Vacuula.',
   },
   initFailed: {
-    en: 'Could not reach the Neato cloud, check the e-mail, the password and the logs.',
-    fr: "Le cloud Neato est injoignable, vérifiez l'e-mail, le mot de passe et les logs.",
-    de: 'Neato-Cloud nicht erreichbar: E-Mail, Passwort und Logs prüfen.',
-    es: 'No se pudo contactar con la nube de Neato: revisa el correo, la contraseña y los logs.',
+    en: 'Could not reach the Vacuula server: check its address, that it is running, and the logs.',
+    fr: "Serveur Vacuula injoignable : vérifiez son adresse, qu'il tourne bien, et les logs.",
+    de: 'Vacuula-Server nicht erreichbar: Adresse, laufenden Server und Logs prüfen.',
+    es: 'No se pudo contactar con el servidor Vacuula: revisa su dirección, que esté en marcha y los logs.',
   },
 };
 
-export const connectionTest = (count) => ({
-  en: `Connected: ${count} robot(s) found.`,
-  fr: `Connecté : ${count} robot(s) trouvé(s).`,
-  de: `Verbunden: ${count} Roboter gefunden.`,
-  es: `Conectado: ${count} robot(s) encontrado(s).`,
+export const connectionTest = (count, connected) => ({
+  en: `Connected to Vacuula: ${count} robot(s), ${connected} online.`,
+  fr: `Connecté à Vacuula : ${count} robot(s), dont ${connected} en ligne.`,
+  de: `Mit Vacuula verbunden: ${count} Roboter, ${connected} online.`,
+  es: `Conectado a Vacuula: ${count} robot(s), ${connected} en línea.`,
 });

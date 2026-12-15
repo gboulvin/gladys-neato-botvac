@@ -3,17 +3,17 @@
   "type": "device",
   "name": "Neato Botvac",
   "description": {
-    "en": "Control your Neato robot vacuums: start, pause, dock, battery",
-    "fr": "Pilotez vos aspirateurs Neato : démarrage, pause, retour base, batterie",
-    "de": "Steuern Sie Ihre Neato-Saugroboter: Start, Pause, Station, Akku",
-    "es": "Controla tus robots aspiradores Neato: inicio, pausa, base, batería"
+    "en": "Neato Botvac robot vacuums through Vacuula: start, pause, dock, battery",
+    "fr": "Aspirateurs Neato Botvac via Vacuula : démarrage, pause, base, batterie",
+    "de": "Neato-Botvac-Saugroboter über Vacuula: Start, Pause, Station, Akku",
+    "es": "Robots Neato Botvac mediante Vacuula: inicio, pausa, base, batería"
   },
   "version": "1.1.0",
   "docker_image": "ghcr.io/gboulvin/gladys-neato-botvac:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-neato-botvac/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
@@ -25,48 +25,52 @@
         "es": "Primeros pasos"
       },
       "description": {
-        "en": "Sign in with the e-mail and password of your Neato account (the one of the Neato app). Your robots are found automatically.",
-        "fr": "Connectez-vous avec l'e-mail et le mot de passe de votre compte Neato (celui de l'application Neato). Vos robots sont trouvés automatiquement.",
-        "de": "Melden Sie sich mit E-Mail und Passwort Ihres Neato-Kontos an (wie in der Neato-App). Ihre Roboter werden automatisch gefunden.",
-        "es": "Inicia sesión con el correo y la contraseña de tu cuenta Neato (la de la app Neato). Tus robots se encuentran automáticamente."
+        "en": "The Neato cloud was shut down at the end of 2025. This integration talks to Vacuula, the server that replaces it on your network: install Vacuula, connect your robots to it with the Vacuula installer, then enter the address of its web page below (e.g. http://192.168.1.20:8050). Use its IP address: vacuula.local does not resolve from Gladys.",
+        "fr": "Le cloud Neato a été arrêté fin 2025. Cette intégration passe par Vacuula, le serveur qui le remplace sur votre réseau : installez Vacuula, connectez-y vos robots avec l'installateur Vacuula, puis indiquez ci-dessous l'adresse de sa page web (par exemple http://192.168.1.20:8050). Utilisez son adresse IP : vacuula.local n'est pas résolu depuis Gladys.",
+        "de": "Die Neato-Cloud wurde Ende 2025 abgeschaltet. Diese Integration nutzt Vacuula, den Server, der sie in Ihrem Netzwerk ersetzt: Installieren Sie Vacuula, verbinden Sie Ihre Roboter mit dem Vacuula-Installer und geben Sie unten die Adresse seiner Weboberfläche ein (z. B. http://192.168.1.20:8050). Verwenden Sie die IP-Adresse: vacuula.local wird von Gladys aus nicht aufgelöst.",
+        "es": "La nube de Neato se cerró a finales de 2025. Esta integración usa Vacuula, el servidor que la sustituye en tu red: instala Vacuula, conecta tus robots con el instalador de Vacuula y luego indica abajo la dirección de su página web (por ejemplo http://192.168.1.20:8050). Usa su dirección IP: vacuula.local no se resuelve desde Gladys."
       },
       "links": [
         {
-          "url": "https://www.neatorobotics.com/",
+          "url": "https://github.com/vacuula/vacuula",
           "label": {
-            "en": "Neato Robotics",
-            "fr": "Neato Robotics",
-            "de": "Neato Robotics",
-            "es": "Neato Robotics"
+            "en": "Vacuula server",
+            "fr": "Serveur Vacuula",
+            "de": "Vacuula-Server",
+            "es": "Servidor Vacuula"
+          }
+        },
+        {
+          "url": "https://github.com/vacuula/installer",
+          "label": {
+            "en": "Vacuula installer",
+            "fr": "Installateur Vacuula",
+            "de": "Vacuula-Installer",
+            "es": "Instalador de Vacuula"
           }
         }
       ]
     },
     {
-      "key": "email",
+      "key": "server_url",
       "type": "string",
       "label": {
-        "en": "E-mail",
-        "fr": "E-mail",
-        "de": "E-Mail",
-        "es": "Correo electrónico"
+        "en": "Vacuula server address",
+        "fr": "Adresse du serveur Vacuula",
+        "de": "Adresse des Vacuula-Servers",
+        "es": "Dirección del servidor Vacuula"
+      },
+      "description": {
+        "en": "Address of the Vacuula web page, with its port (8050 by default).",
+        "fr": "Adresse de la page web de Vacuula, avec son port (8050 par défaut).",
+        "de": "Adresse der Vacuula-Weboberfläche, mit Port (standardmäßig 8050).",
+        "es": "Dirección de la página web de Vacuula, con su puerto (8050 por defecto)."
       },
       "placeholder": {
-        "en": "you@example.com",
-        "fr": "vous@exemple.fr",
-        "de": "sie@beispiel.de",
-        "es": "tu@ejemplo.es"
-      },
-      "required": true
-    },
-    {
-      "key": "password",
-      "type": "secret",
-      "label": {
-        "en": "Password",
-        "fr": "Mot de passe",
-        "de": "Passwort",
-        "es": "Contraseña"
+        "en": "http://192.168.1.20:8050",
+        "fr": "http://192.168.1.20:8050",
+        "de": "http://192.168.1.20:8050",
+        "es": "http://192.168.1.20:8050"
       },
       "required": true
     },

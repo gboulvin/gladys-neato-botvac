@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// Robot service: the glue between the Neato cloud client, Gladys devices,
+// Robot service: the glue between the Vacuula client, Gladys devices,
 // scene triggers and widgets. It keeps the last known snapshot of each robot
 // and publishes what changed.
 //
@@ -10,7 +10,7 @@
 // -----------------------------------------------------------------------------
 
 import { createLogger, DEVICE_POLL_FREQUENCIES } from '@gladysassistant/integration-sdk';
-import { NeatoOfflineError } from '../neato.js';
+import { RobotOfflineError } from '../vacuula.js';
 import { FEATURE, buildDevice, DEVICE_TYPE } from './vacuum.js';
 
 const logger = createLogger({ name: 'robots' });
@@ -46,17 +46,22 @@ export class RobotService {
     this.onChange = () => {};
   }
 
-  setCredentials(email, password) {
-    this.client.setCredentials(email, password);
+  setServer(url) {
+    this.client.setServer(url);
     this.robots = [];
     this.snapshots.clear();
     this.offline.clear();
     this.lastReads.clear();
   }
 
-  /** Fetch the robots of the account and build the discovery payload. */
+  /** Fetch the robots known to the Vacuula server and build the discovery payload. */
   async discover() {
     this.robots = await this.client.listRobots();
+    for (const robot of this.robots) {
+      if (!robot.connected) {
+        this.offline.add(robot.serial);
+      }
+    }
     return this.robots.map((robot) => buildDevice(this.gladys, robot));
   }
 
@@ -87,7 +92,7 @@ export class RobotService {
     try {
       state = await this.client.getState(serial);
     } catch (err) {
-      if (err instanceof NeatoOfflineError) {
+      if (err instanceof RobotOfflineError) {
         logger.warn(`Robot ${serial} is offline`);
         this.offline.add(serial);
         this.onChange();
@@ -121,7 +126,7 @@ export class RobotService {
     const device = this.deviceExternalId(serial);
     const robot = this.robots.find((r) => r.serial === serial)?.name ?? serial;
     // The first read has no previous state: nothing "happened" yet.
-    if (previous?.state === 2 && state.idle) {
+    if (previous?.busy && state.idle) {
       await this.gladys.publishSceneEvent(SCENE_TRIGGER.CLEANING_FINISHED, { device, robot });
     }
     const code = state.error ?? state.alert;
@@ -165,6 +170,11 @@ export class RobotService {
 
   async returnToDock(externalId) {
     const serial = this.requireSerial(externalId);
+    // A cleaning robot only accepts "return to base" once paused.
+    const state = this.snapshots.get(serial) ?? (await this.refresh(serial));
+    if (state?.cleaning) {
+      await this.client.pauseCleaning(serial);
+    }
     await this.client.sendToBase(serial);
     await this.refresh(serial);
   }

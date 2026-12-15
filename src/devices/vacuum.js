@@ -1,8 +1,9 @@
 // -----------------------------------------------------------------------------
-// Device type: NEATO ROBOT VACUUM. One Gladys device per robot of the account.
+// Device type: NEATO ROBOT VACUUM. One Gladys device per robot known to the
+// Vacuula server.
 //
-// External ids are built from the robot SERIAL, the one id the Neato cloud
-// never changes (the name is a label the user can edit in the app).
+// External ids are built from the robot SERIAL, the id the robot gives itself
+// (the one the Neato cloud used too); the name is a label the user can edit.
 // -----------------------------------------------------------------------------
 
 import {
@@ -24,10 +25,10 @@ export const FEATURE = {
 export function buildDevice(gladys, robot) {
   const ids = gladys.externalIds(DEVICE_TYPE, robot.serial);
   return {
-    name: robot.name || `Neato ${robot.model ?? robot.serial}`,
+    name: robot.name || `Neato ${robot.serial}`,
     external_id: ids.device,
     // Polled once a minute at most; the refresh interval of the config is
-    // applied by skipping polls (see createPoller).
+    // applied by skipping polls (see RobotService.poll).
     should_poll: true,
     poll_frequency: DEVICE_POLL_FREQUENCIES.EVERY_MINUTES,
     features: [

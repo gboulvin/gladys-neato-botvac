@@ -1,6 +1,6 @@
 // -----------------------------------------------------------------------------
 // Entry point of the Gladys external integration: SDK wiring only. The Neato
-// logic lives in src/ (cloud client, robot service, scenes, widgets).
+// logic lives in src/ (Vacuula client, robot service, scenes, widgets).
 //
 // The SDK reads GLADYS_HOST_API_URL, GLADYS_INTEGRATION_TOKEN and
 // GLADYS_INTEGRATION_SELECTOR from the environment: `new GladysIntegration()`
@@ -8,15 +8,15 @@
 // -----------------------------------------------------------------------------
 
 import { GladysIntegration, logger } from '@gladysassistant/integration-sdk';
-import { hasCredentials, normalizeConfig } from './src/config.js';
-import { NeatoClient } from './src/neato.js';
+import { isConfigured, normalizeConfig } from './src/config.js';
+import { VacuulaClient } from './src/vacuula.js';
 import { RobotService } from './src/devices/index.js';
 import { connectionTest, MESSAGE } from './src/texts.js';
 import { SCENE_ACTIONS } from './src/scenes.js';
 import { WIDGETS, refreshWidgets } from './src/widgets.js';
 
 const gladys = new GladysIntegration();
-const service = new RobotService(gladys, new NeatoClient());
+const service = new RobotService(gladys, new VacuulaClient());
 
 // Current configuration (hot-reloaded via onConfigUpdated).
 let config = normalizeConfig();
@@ -24,10 +24,10 @@ let config = normalizeConfig();
 // Every robot state change nudges the dashboard widget (rate-limited by the core).
 service.onChange = () => refreshWidgets(gladys);
 
-// (Re)connect to the Neato cloud with the current config and publish the robots.
+// (Re)connect to the Vacuula server of the config and publish the robots.
 async function syncRobots() {
-  service.setCredentials(config.email, config.password);
-  if (!hasCredentials(config)) {
+  service.setServer(config.server_url);
+  if (!isConfigured(config)) {
     await gladys.setConnectionStatus(false, MESSAGE.notConfigured);
     return;
   }
@@ -36,7 +36,7 @@ async function syncRobots() {
     await service.refreshAll();
     await gladys.setConnectionStatus(true);
   } catch (err) {
-    logger.error('Neato synchronisation failed', err);
+    logger.error('Vacuula synchronisation failed', err);
     await gladys.setConnectionStatus(false, MESSAGE.initFailed).catch(() => {});
   }
 }
@@ -44,7 +44,7 @@ async function syncRobots() {
 // --- Discovery: Gladys asks for the list of devices --------------------------
 gladys.onScanRequest(async () => {
   logger.info('onScanRequest -> publishing the robots');
-  if (!hasCredentials(config)) {
+  if (!isConfigured(config)) {
     return;
   }
   await gladys.publishDiscoveredDevices(await service.discover());
@@ -65,12 +65,12 @@ gladys.onPoll(async (device) => {
 
 // --- Manifest action: "Test the connection" button ---------------------------
 gladys.onAction('test_connection', async () => {
-  if (!hasCredentials(config)) {
+  if (!isConfigured(config)) {
     return MESSAGE.notConfigured;
   }
-  service.setCredentials(config.email, config.password);
+  service.setServer(config.server_url);
   const robots = await service.discover();
-  return connectionTest(robots.length);
+  return connectionTest(robots.length, robots.filter((robot) => robot.connected).length);
 });
 
 // --- Scene actions and dashboard widgets --------------------------------------
