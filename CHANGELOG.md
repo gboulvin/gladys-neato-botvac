@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Changed
 
 - The Neato cloud was shut down at the end of 2025: the integration now talks to [Vacuula](https://github.com/vacuula/vacuula), the community server that replaces it on the local network. The configuration asks for the address of the Vacuula server instead of the Neato e-mail and password (to enter again after the update), and the integration is now local only.
@@ -37,5 +39,6 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gboulvin/gladys-neato-botvac/releases/tag/v1.1.0
