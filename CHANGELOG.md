@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-16
+
 ### Added
 
 - The _Neato robot_ widget is redesigned: map of the last cleaning, current settings, summary of the last cleaning, alert, and buttons that follow the state (start, "Clean…" form with area, power and navigation, pause or resume, stop, dock, locate).
@@ -53,7 +55,8 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gboulvin/gladys-neato-botvac/releases/tag/v1.1.0
