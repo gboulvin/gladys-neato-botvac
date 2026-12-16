@@ -9,19 +9,23 @@
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
+import { cleaningOptions } from './vacuula.js';
 
 const logger = createLogger({ name: 'scenes' });
-
-// Cleaning modes of the `mode` field (the client translates them per robot
-// generation).
-export const CLEANING_MODES = ['eco', 'turbo'];
 
 export const SCENE_ACTIONS = {
   async start_cleaning({ fields, service }) {
     logger.info(`Scene action start_cleaning <- ${fields.device}`);
-    await service.start(fields.device, {
-      mode: CLEANING_MODES.includes(fields.mode) ? fields.mode : 'turbo',
-    });
+    // Unknown or absent values fall back to the defaults; the client
+    // translates them per robot generation.
+    await service.start(
+      fields.device,
+      cleaningOptions({
+        mode: fields.mode,
+        navigation: fields.navigation,
+        category: fields.category,
+      }),
+    );
     return { done: true };
   },
 
@@ -34,6 +38,18 @@ export const SCENE_ACTIONS = {
   async return_to_dock({ fields, service }) {
     logger.info(`Scene action return_to_dock <- ${fields.device}`);
     await service.returnToDock(fields.device);
+    return { done: true };
+  },
+
+  async stop_cleaning({ fields, service }) {
+    logger.info(`Scene action stop_cleaning <- ${fields.device}`);
+    await service.stop(fields.device);
+    return { done: true };
+  },
+
+  async locate_robot({ fields, service }) {
+    logger.info(`Scene action locate_robot <- ${fields.device}`);
+    await service.locate(fields.device);
     return { done: true };
   },
 };

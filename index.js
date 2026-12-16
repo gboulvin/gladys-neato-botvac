@@ -80,10 +80,13 @@ for (const [actionKey, handler] of Object.entries(SCENE_ACTIONS)) {
 
 for (const [widgetKey, widget] of Object.entries(WIDGETS)) {
   gladys.onWidgetGet(widgetKey, (request) => widget.get(gladys, { ...request, service }));
-  gladys.onWidgetAction(widgetKey, (actionKey, params, { settings }) =>
-    widget.action(gladys, { actionKey, params, settings, service }),
+  gladys.onWidgetAction(widgetKey, (actionKey, params, { settings, values }) =>
+    widget.action(gladys, { actionKey, params, settings, values, service }),
   );
 }
+
+// Maps of the cleanings, shown by the robot and history widgets.
+gladys.onWidgetGetImage((imageKey) => service.renderImage(imageKey));
 
 // --- Configuration updated by the user ---------------------------------------
 gladys.onConfigUpdated(async (newConfig) => {

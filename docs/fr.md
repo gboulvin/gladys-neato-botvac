@@ -32,11 +32,18 @@ Les cartes, zones, plannings et l'historique des nettoyages se gèrent dans la p
 
 ## Scènes et tableaux de bord
 
-**Déclencheurs** : _Nettoyage terminé_ et _Erreur du robot_ (coincé, bac plein...), avec un filtre par robot et les variables `robot` et `error`.
+**Déclencheurs** : _Nettoyage terminé_ et _Erreur du robot_ (coincé, bac plein...), avec un filtre par robot et les variables `robot` et `error` ; _Entretien à faire_ (D3 à D7), quand l'estimation du bac, du filtre ou de la brosse atteint son intervalle, avec un filtre par robot et par élément et les variables `robot` et `part`. Il n'est envoyé qu'une fois, jusqu'à ce que l'entretien soit signalé fait.
 
-**Actions** : _Démarrer le nettoyage_ (mode éco ou turbo, reprend un nettoyage en pause), _Mettre en pause_ et _Retour à la base_.
+**Actions** : _Démarrer le nettoyage_ (puissance éco ou normale, navigation normale, attentionnée ou profonde, toute la maison ou localisé 2 × 2 m ; reprend un nettoyage en pause), _Mettre en pause_, _Arrêter le nettoyage_, _Retour à la base_ et _Localiser le robot_ (il émet un son).
 
-**Widget** _Robot Neato_ : batterie, état (dont « Hors ligne » quand le robot n'est pas connecté à Vacuula) et boutons démarrer, pause et base du robot choisi dans les réglages du widget.
+**Widgets** : quatre au choix, chacun pour le robot choisi dans ses réglages.
+
+- _Robot Neato_ : état, batterie, carte du dernier nettoyage (réglage « Carte » : dernier nettoyage ou pas de carte), réglages en cours, résumé du dernier nettoyage (durée · surface · batterie), alerte, et quatre boutons qui suivent l'état : _Démarrer_, _Nettoyer…_ (formulaire zone, puissance, navigation ; vos choix deviennent ceux de _Démarrer_), _Base_, _Localiser_ au repos ; _Pause_ ou _Reprendre_, _Stop_, _Base_, _Localiser_ en nettoyage.
+- _Entretien Neato_ (D3 à D7) : jauges du bac, du filtre et de la brosse, en temps restant **estimé** : le robot ne donne que ses intervalles de rappel, l'intégration compte les minutes de nettoyage depuis le dernier vidage du bac et le temps écoulé depuis le dernier changement du filtre et de la brosse. Le compte démarre à l'installation : signalez chaque entretien avec _Entretien fait…_. Le widget montre aussi le modèle, le firmware, les cycles de batterie et la date de fabrication, et permet de couper les sons du robot et de changer les intervalles (_Intervalles…_).
+- _Nettoyages Neato_ (D3 à D7) : les 8 derniers nettoyages enregistrés par Vacuula, avec leur carte, leur état et leur détail (batterie, pauses, erreur...).
+- _Nettoyage express Neato_ : quatre boutons dont vous choisissez le nettoyage dans les réglages (maison normal, éco, attentionné ou profond, localisé), pour une tablette murale.
+
+Les Botvac D8 à D10 ont un support partiel : commandes, état, batterie et widgets _Robot_ et _Nettoyage express_, sans carte ni historique ni entretien.
 
 ## Dépannage
 

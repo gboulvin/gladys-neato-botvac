@@ -10,6 +10,14 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Added
+
+- The _Neato robot_ widget is redesigned: map of the last cleaning, current settings, summary of the last cleaning, alert, and buttons that follow the state (start, "Clean…" form with area, power and navigation, pause or resume, stop, dock, locate).
+- _Neato maintenance_ widget (D3 to D7): estimated time left before emptying the dust bin and changing the filter and brush, "maintenance done" form, reminder intervals, robot sounds, model, firmware, battery cycles and manufacturing date.
+- _Neato cleanings_ widget (D3 to D7): the last cleanings recorded by Vacuula, with their map and details.
+- _Neato quick clean_ widget: four cleaning presets chosen in the widget settings.
+- _Maintenance due_ scene trigger, and _Stop cleaning_ and _Locate the robot_ scene actions; _Start cleaning_ gains the navigation and the area (whole house or spot).
+
 ## [1.3.0] - 2026-12-15
 
 ### Changed

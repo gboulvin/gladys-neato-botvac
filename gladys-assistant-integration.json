@@ -3,10 +3,10 @@
   "type": "device",
   "name": "Neato Botvac (Vacuula)",
   "description": {
-    "en": "Neato Botvac robot vacuums through Vacuula: start, pause, dock, battery",
-    "fr": "Aspirateurs Neato Botvac via Vacuula : démarrage, pause, base, batterie",
-    "de": "Neato-Botvac-Saugroboter über Vacuula: Start, Pause, Station, Akku",
-    "es": "Robots Neato Botvac mediante Vacuula: inicio, pausa, base, batería"
+    "en": "Neato Botvac robot vacuums through Vacuula: cleaning, map, maintenance",
+    "fr": "Aspirateurs Neato Botvac via Vacuula : nettoyage, carte, entretien",
+    "de": "Neato-Botvac-Saugroboter über Vacuula: Reinigung, Karte, Wartung",
+    "es": "Robots Neato Botvac mediante Vacuula: limpieza, mapa, mantenimiento"
   },
   "version": "1.3.0",
   "docker_image": "ghcr.io/gboulvin/gladys-neato-botvac:1.3.0",
@@ -197,6 +197,95 @@
           }
         }
       ]
+    },
+    {
+      "key": "maintenance_due",
+      "label": {
+        "en": "Maintenance due",
+        "fr": "Entretien à faire",
+        "de": "Wartung fällig",
+        "es": "Mantenimiento pendiente"
+      },
+      "description": {
+        "en": "The estimate of the dust bin, filter or brush reached its interval (D3 to D7).",
+        "fr": "L'estimation du bac, du filtre ou de la brosse a atteint son intervalle (D3 à D7).",
+        "de": "Die Schätzung für Behälter, Filter oder Bürste hat ihr Intervall erreicht (D3 bis D7).",
+        "es": "La estimación del depósito, filtro o cepillo alcanzó su intervalo (D3 a D7)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          }
+        },
+        {
+          "key": "part",
+          "type": "select",
+          "label": {
+            "en": "Part",
+            "fr": "Élément",
+            "de": "Teil",
+            "es": "Elemento"
+          },
+          "options": [
+            {
+              "value": "dust bin",
+              "label": {
+                "en": "Dust bin",
+                "fr": "Bac à poussière",
+                "de": "Staubbehälter",
+                "es": "Depósito"
+              }
+            },
+            {
+              "value": "filter",
+              "label": {
+                "en": "Filter",
+                "fr": "Filtre",
+                "de": "Filter",
+                "es": "Filtro"
+              }
+            },
+            {
+              "value": "brush",
+              "label": {
+                "en": "Brush",
+                "fr": "Brosse",
+                "de": "Bürste",
+                "es": "Cepillo"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "robot",
+          "type": "string",
+          "label": {
+            "en": "Robot name",
+            "fr": "Nom du robot",
+            "de": "Name des Roboters",
+            "es": "Nombre del robot"
+          }
+        },
+        {
+          "key": "part",
+          "type": "string",
+          "label": {
+            "en": "Part",
+            "fr": "Élément",
+            "de": "Teil",
+            "es": "Elemento"
+          }
+        }
+      ]
     }
   ],
   "scene_actions": [
@@ -209,10 +298,10 @@
         "es": "Iniciar la limpieza"
       },
       "description": {
-        "en": "Start a house cleaning, or resume a paused one.",
-        "fr": "Lance un nettoyage de la maison, ou reprend un nettoyage en pause.",
-        "de": "Startet eine Hausreinigung oder setzt eine pausierte fort.",
-        "es": "Inicia una limpieza de la casa o reanuda una en pausa."
+        "en": "Start a cleaning with these settings, or resume a paused one.",
+        "fr": "Lance un nettoyage avec ces réglages, ou reprend un nettoyage en pause.",
+        "de": "Startet eine Reinigung mit diesen Einstellungen oder setzt eine pausierte fort.",
+        "es": "Inicia una limpieza con estos ajustes o reanuda una en pausa."
       },
       "timeout_seconds": 30,
       "fields": [
@@ -252,10 +341,83 @@
             {
               "value": "turbo",
               "label": {
-                "en": "Turbo",
-                "fr": "Turbo",
-                "de": "Turbo",
-                "es": "Turbo"
+                "en": "Turbo (Normal)",
+                "fr": "Turbo (Normal)",
+                "de": "Turbo (Normal)",
+                "es": "Turbo (Normal)"
+              }
+            }
+          ]
+        },
+        {
+          "key": "navigation",
+          "type": "select",
+          "label": {
+            "en": "Navigation",
+            "fr": "Navigation",
+            "de": "Navigation",
+            "es": "Navegación"
+          },
+          "required": false,
+          "default": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normale",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "extra_care",
+              "label": {
+                "en": "Extra care (gentle on D8–D10)",
+                "fr": "Attentionnée (douce sur D8–D10)",
+                "de": "Extra sorgfältig (sanft bei D8–D10)",
+                "es": "Cuidadosa (suave en D8–D10)"
+              }
+            },
+            {
+              "value": "deep",
+              "label": {
+                "en": "Deep (D3–D7)",
+                "fr": "Profonde (D3–D7)",
+                "de": "Gründlich (D3–D7)",
+                "es": "Profunda (D3–D7)"
+              }
+            }
+          ]
+        },
+        {
+          "key": "category",
+          "type": "select",
+          "label": {
+            "en": "Area",
+            "fr": "Zone",
+            "de": "Bereich",
+            "es": "Zona"
+          },
+          "required": false,
+          "default": "house",
+          "options": [
+            {
+              "value": "house",
+              "label": {
+                "en": "Whole house",
+                "fr": "Toute la maison",
+                "de": "Ganzes Haus",
+                "es": "Toda la casa"
+              }
+            },
+            {
+              "value": "spot",
+              "label": {
+                "en": "Spot 2 × 2 m (D3–D7)",
+                "fr": "Localisé 2 × 2 m (D3–D7)",
+                "de": "Punkt 2 × 2 m (D3–D7)",
+                "es": "Puntual 2 × 2 m (D3–D7)"
               }
             }
           ]
@@ -357,6 +519,90 @@
           }
         }
       ]
+    },
+    {
+      "key": "stop_cleaning",
+      "label": {
+        "en": "Stop cleaning",
+        "fr": "Arrêter le nettoyage",
+        "de": "Reinigung stoppen",
+        "es": "Detener la limpieza"
+      },
+      "description": {
+        "en": "Stop the current cleaning of a robot.",
+        "fr": "Arrête le nettoyage en cours d'un robot.",
+        "de": "Beendet die laufende Reinigung eines Roboters.",
+        "es": "Detiene la limpieza en curso de un robot."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "done",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "locate_robot",
+      "label": {
+        "en": "Locate the robot",
+        "fr": "Localiser le robot",
+        "de": "Roboter orten",
+        "es": "Localizar el robot"
+      },
+      "description": {
+        "en": "The robot plays a sound so you can find it.",
+        "fr": "Le robot émet un son pour qu'on le retrouve.",
+        "de": "Der Roboter spielt einen Ton ab, damit man ihn findet.",
+        "es": "El robot emite un sonido para encontrarlo."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "done",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
     }
   ],
   "widgets": [
@@ -369,10 +615,10 @@
         "es": "Robot Neato"
       },
       "description": {
-        "en": "Battery, state and start, pause, dock shortcuts of a robot.",
-        "fr": "Batterie, état et raccourcis démarrer, pause, base d'un robot.",
-        "de": "Akku, Status und Start-, Pause-, Stationstasten eines Roboters.",
-        "es": "Batería, estado y atajos de inicio, pausa y base de un robot."
+        "en": "State, battery, map of the last cleaning and commands of a robot.",
+        "fr": "État, batterie, carte du dernier nettoyage et commandes d'un robot.",
+        "de": "Status, Akku, Karte der letzten Reinigung und Befehle eines Roboters.",
+        "es": "Estado, batería, mapa de la última limpieza y órdenes de un robot."
       },
       "icon": "wind",
       "settings": [
@@ -387,6 +633,438 @@
             "es": "Robot"
           },
           "required": true
+        },
+        {
+          "key": "map",
+          "type": "select",
+          "label": {
+            "en": "Map",
+            "fr": "Carte",
+            "de": "Karte",
+            "es": "Mapa"
+          },
+          "required": false,
+          "default": "last_run",
+          "options": [
+            {
+              "value": "last_run",
+              "label": {
+                "en": "Last cleaning (D3 to D7)",
+                "fr": "Dernier nettoyage (D3 à D7)",
+                "de": "Letzte Reinigung (D3 bis D7)",
+                "es": "Última limpieza (D3 a D7)"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "en": "No map",
+                "fr": "Pas de carte",
+                "de": "Keine Karte",
+                "es": "Sin mapa"
+              }
+            }
+          ]
+        }
+      ],
+      "action_timeout_seconds": 30
+    },
+    {
+      "key": "maintenance",
+      "label": {
+        "en": "Neato maintenance",
+        "fr": "Entretien Neato",
+        "de": "Neato-Wartung",
+        "es": "Mantenimiento Neato"
+      },
+      "description": {
+        "en": "Estimated dust bin, filter and brush wear, intervals and sounds (D3 to D7).",
+        "fr": "Usure estimée du bac, du filtre et de la brosse, intervalles et sons (D3 à D7).",
+        "de": "Geschätzter Verschleiß von Behälter, Filter und Bürste, Intervalle, Töne (D3 bis D7).",
+        "es": "Desgaste estimado de depósito, filtro y cepillo, intervalos y sonidos (D3 a D7)."
+      },
+      "icon": "tool",
+      "settings": [
+        {
+          "key": "vacuum",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        }
+      ],
+      "action_timeout_seconds": 30
+    },
+    {
+      "key": "history",
+      "label": {
+        "en": "Neato cleanings",
+        "fr": "Nettoyages Neato",
+        "de": "Neato-Reinigungen",
+        "es": "Limpiezas Neato"
+      },
+      "description": {
+        "en": "The last cleanings of a robot, with their maps and details (D3 to D7).",
+        "fr": "Les derniers nettoyages d'un robot, avec leurs cartes et détails (D3 à D7).",
+        "de": "Die letzten Reinigungen eines Roboters mit Karten und Details (D3 bis D7).",
+        "es": "Las últimas limpiezas de un robot, con sus mapas y detalles (D3 a D7)."
+      },
+      "icon": "list",
+      "settings": [
+        {
+          "key": "vacuum",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "quick_clean",
+      "label": {
+        "en": "Neato quick clean",
+        "fr": "Nettoyage express Neato",
+        "de": "Neato-Schnellreinigung",
+        "es": "Limpieza rápida Neato"
+      },
+      "description": {
+        "en": "Four cleaning presets of your choice, one tap each.",
+        "fr": "Quatre nettoyages préréglés au choix, en une touche.",
+        "de": "Vier Reinigungsvorgaben nach Wahl, mit einem Tipp.",
+        "es": "Cuatro limpiezas predefinidas a elegir, con un toque."
+      },
+      "icon": "zap",
+      "settings": [
+        {
+          "key": "vacuum",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Robot",
+            "fr": "Robot",
+            "de": "Roboter",
+            "es": "Robot"
+          },
+          "required": true
+        },
+        {
+          "key": "button_1",
+          "type": "select",
+          "label": {
+            "en": "Button 1",
+            "fr": "Bouton 1",
+            "de": "Taste 1",
+            "es": "Botón 1"
+          },
+          "required": false,
+          "default": "house_turbo",
+          "options": [
+            {
+              "value": "house_turbo",
+              "label": {
+                "en": "House",
+                "fr": "Maison",
+                "de": "Haus",
+                "es": "Casa"
+              }
+            },
+            {
+              "value": "house_eco",
+              "label": {
+                "en": "House · eco",
+                "fr": "Maison · éco",
+                "de": "Haus · Eco",
+                "es": "Casa · eco"
+              }
+            },
+            {
+              "value": "house_extra_care",
+              "label": {
+                "en": "House · careful",
+                "fr": "Maison · attentionné",
+                "de": "Haus · sorgfältig",
+                "es": "Casa · cuidadosa"
+              }
+            },
+            {
+              "value": "house_deep",
+              "label": {
+                "en": "House · deep (D3–D7)",
+                "fr": "Maison · profond (D3–D7)",
+                "de": "Haus · gründlich (D3–D7)",
+                "es": "Casa · profunda (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_turbo",
+              "label": {
+                "en": "Spot (D3–D7)",
+                "fr": "Localisé (D3–D7)",
+                "de": "Punkt (D3–D7)",
+                "es": "Puntual (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_eco",
+              "label": {
+                "en": "Spot · eco (D3–D7)",
+                "fr": "Localisé · éco (D3–D7)",
+                "de": "Punkt · Eco (D3–D7)",
+                "es": "Puntual · eco (D3–D7)"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "en": "No button",
+                "fr": "Pas de bouton",
+                "de": "Keine Taste",
+                "es": "Sin botón"
+              }
+            }
+          ]
+        },
+        {
+          "key": "button_2",
+          "type": "select",
+          "label": {
+            "en": "Button 2",
+            "fr": "Bouton 2",
+            "de": "Taste 2",
+            "es": "Botón 2"
+          },
+          "required": false,
+          "default": "house_eco",
+          "options": [
+            {
+              "value": "house_turbo",
+              "label": {
+                "en": "House",
+                "fr": "Maison",
+                "de": "Haus",
+                "es": "Casa"
+              }
+            },
+            {
+              "value": "house_eco",
+              "label": {
+                "en": "House · eco",
+                "fr": "Maison · éco",
+                "de": "Haus · Eco",
+                "es": "Casa · eco"
+              }
+            },
+            {
+              "value": "house_extra_care",
+              "label": {
+                "en": "House · careful",
+                "fr": "Maison · attentionné",
+                "de": "Haus · sorgfältig",
+                "es": "Casa · cuidadosa"
+              }
+            },
+            {
+              "value": "house_deep",
+              "label": {
+                "en": "House · deep (D3–D7)",
+                "fr": "Maison · profond (D3–D7)",
+                "de": "Haus · gründlich (D3–D7)",
+                "es": "Casa · profunda (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_turbo",
+              "label": {
+                "en": "Spot (D3–D7)",
+                "fr": "Localisé (D3–D7)",
+                "de": "Punkt (D3–D7)",
+                "es": "Puntual (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_eco",
+              "label": {
+                "en": "Spot · eco (D3–D7)",
+                "fr": "Localisé · éco (D3–D7)",
+                "de": "Punkt · Eco (D3–D7)",
+                "es": "Puntual · eco (D3–D7)"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "en": "No button",
+                "fr": "Pas de bouton",
+                "de": "Keine Taste",
+                "es": "Sin botón"
+              }
+            }
+          ]
+        },
+        {
+          "key": "button_3",
+          "type": "select",
+          "label": {
+            "en": "Button 3",
+            "fr": "Bouton 3",
+            "de": "Taste 3",
+            "es": "Botón 3"
+          },
+          "required": false,
+          "default": "house_deep",
+          "options": [
+            {
+              "value": "house_turbo",
+              "label": {
+                "en": "House",
+                "fr": "Maison",
+                "de": "Haus",
+                "es": "Casa"
+              }
+            },
+            {
+              "value": "house_eco",
+              "label": {
+                "en": "House · eco",
+                "fr": "Maison · éco",
+                "de": "Haus · Eco",
+                "es": "Casa · eco"
+              }
+            },
+            {
+              "value": "house_extra_care",
+              "label": {
+                "en": "House · careful",
+                "fr": "Maison · attentionné",
+                "de": "Haus · sorgfältig",
+                "es": "Casa · cuidadosa"
+              }
+            },
+            {
+              "value": "house_deep",
+              "label": {
+                "en": "House · deep (D3–D7)",
+                "fr": "Maison · profond (D3–D7)",
+                "de": "Haus · gründlich (D3–D7)",
+                "es": "Casa · profunda (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_turbo",
+              "label": {
+                "en": "Spot (D3–D7)",
+                "fr": "Localisé (D3–D7)",
+                "de": "Punkt (D3–D7)",
+                "es": "Puntual (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_eco",
+              "label": {
+                "en": "Spot · eco (D3–D7)",
+                "fr": "Localisé · éco (D3–D7)",
+                "de": "Punkt · Eco (D3–D7)",
+                "es": "Puntual · eco (D3–D7)"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "en": "No button",
+                "fr": "Pas de bouton",
+                "de": "Keine Taste",
+                "es": "Sin botón"
+              }
+            }
+          ]
+        },
+        {
+          "key": "button_4",
+          "type": "select",
+          "label": {
+            "en": "Button 4",
+            "fr": "Bouton 4",
+            "de": "Taste 4",
+            "es": "Botón 4"
+          },
+          "required": false,
+          "default": "spot_turbo",
+          "options": [
+            {
+              "value": "house_turbo",
+              "label": {
+                "en": "House",
+                "fr": "Maison",
+                "de": "Haus",
+                "es": "Casa"
+              }
+            },
+            {
+              "value": "house_eco",
+              "label": {
+                "en": "House · eco",
+                "fr": "Maison · éco",
+                "de": "Haus · Eco",
+                "es": "Casa · eco"
+              }
+            },
+            {
+              "value": "house_extra_care",
+              "label": {
+                "en": "House · careful",
+                "fr": "Maison · attentionné",
+                "de": "Haus · sorgfältig",
+                "es": "Casa · cuidadosa"
+              }
+            },
+            {
+              "value": "house_deep",
+              "label": {
+                "en": "House · deep (D3–D7)",
+                "fr": "Maison · profond (D3–D7)",
+                "de": "Haus · gründlich (D3–D7)",
+                "es": "Casa · profunda (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_turbo",
+              "label": {
+                "en": "Spot (D3–D7)",
+                "fr": "Localisé (D3–D7)",
+                "de": "Punkt (D3–D7)",
+                "es": "Puntual (D3–D7)"
+              }
+            },
+            {
+              "value": "spot_eco",
+              "label": {
+                "en": "Spot · eco (D3–D7)",
+                "fr": "Localisé · éco (D3–D7)",
+                "de": "Punkt · Eco (D3–D7)",
+                "es": "Puntual · eco (D3–D7)"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "en": "No button",
+                "fr": "Pas de bouton",
+                "de": "Keine Taste",
+                "es": "Sin botón"
+              }
+            }
+          ]
         }
       ],
       "action_timeout_seconds": 30
