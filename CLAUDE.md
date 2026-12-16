@@ -32,14 +32,17 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/devices/index.js              robot service: states, triggers, commands, widget data (cached)
+src/devices/vacuum.js             the Gladys device of a robot (buildDevice)
+src/vacuula.js                    Vacuula server client (Gen3 commands, Gen4 abilities, history)
+src/map.js                        run map -> PNG (hand-written palette PNG, no dependency)
+src/maintenance.js                maintenance estimates + RobotStore (/data/neato-botvac.json)
+src/texts.js                      user-facing texts, en/fr/de/es
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```

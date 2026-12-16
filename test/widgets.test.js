@@ -1,0 +1,355 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { validateWidgetContent, validateWidgetImage } from '@gladysassistant/integration-sdk';
+import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
+import { VacuulaClient, parseGeneralInfo, parsePreferences, parseRun } from '../src/vacuula.js';
+import { RobotService, SCENE_TRIGGER } from '../src/devices/index.js';
+import { RobotStore, estimateMaintenance } from '../src/maintenance.js';
+import { renderRunMap } from '../src/map.js';
+import { SCENE_ACTIONS } from '../src/scenes.js';
+import {
+  HISTORY_WIDGET,
+  INTERVAL_CHOICES,
+  MAINTENANCE_WIDGET,
+  QUICK_CLEAN_WIDGET,
+  ROBOT_WIDGET,
+  WIDGETS,
+  WIDGET_ACTIONS,
+} from '../src/widgets.js';
+import { GEN3_SERIAL, GEN4_SERIAL, createFakeVacuula } from './fixtures.js';
+
+const manifest = JSON.parse(
+  await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
+);
+const DAY = 86_400_000;
+
+async function setup({ now } = {}) {
+  const neato = createFakeVacuula();
+  const gladys = createFakeGladys();
+  const dir = await mkdtemp(join(tmpdir(), 'neato-store-'));
+  const store = new RobotStore(join(dir, 'store.json'), now ? { now } : undefined);
+  const service = new RobotService(gladys, new VacuulaClient({ fetchImpl: neato.fetch }), store);
+  service.setServer('192.168.1.20:8050');
+  const devices = await service.discover();
+  return {
+    neato,
+    gladys,
+    service,
+    store,
+    gen3: devices[0].external_id,
+    gen4: devices[1].external_id,
+  };
+}
+
+const get = (service, key, settings, language = 'fr') =>
+  WIDGETS[key].get(null, { settings, language, units: 'metric', service });
+const act = (service, key, actionKey, { params = {}, settings, values }) =>
+  WIDGETS[key].action(null, { actionKey, params, settings, values, service });
+const buttons = (content) => content.components.filter((c) => c.type === 'button');
+const keysOf = (content) => buttons(content).map((b) => b.action.key);
+
+// --- Parsing ---------------------------------------------------------------
+
+test('parseRun flattens a Gen3 history row', () => {
+  const neato = createFakeVacuula();
+  const run = parseRun(neato.runs[0]);
+  assert.equal(run.id, '41');
+  assert.equal(run.hasMap, true);
+  assert.equal(run.durationSeconds, 18 * 60);
+  assert.equal(run.area, 18.8);
+  assert.equal(run.mode, 'turbo');
+  assert.equal(run.navigation, 'normal');
+  assert.equal(parseRun(neato.runs[1]).hasMap, false);
+});
+
+test('parsePreferences and parseGeneralInfo read the robot answers', () => {
+  const neato = createFakeVacuula();
+  assert.deepEqual(parsePreferences({ data: neato.preferences }), {
+    robotSounds: true,
+    binMinutes: 90,
+    filterMinutes: 86400,
+    brushMinutes: 259200,
+  });
+  const info = parseGeneralInfo('OPS21318-0123', { data: neato.info });
+  assert.equal(info.batteryCycles, 412);
+  assert.equal(info.manufactured, '2018-05-22');
+});
+
+// --- Maps ------------------------------------------------------------------
+
+test('a run map renders to a PNG the core accepts', async () => {
+  const { service } = await setup();
+  const [run] = await service.getRuns(GEN3_SERIAL);
+  const key = service.imageKeyOf(GEN3_SERIAL, run);
+  assert.match(key, /^[a-z0-9][a-z0-9-]{0,63}$/);
+  const base64 = await service.renderImage(key);
+  assert.deepEqual(validateWidgetImage(base64), []);
+  // Without a floor map, the path alone still renders.
+  const neato = createFakeVacuula();
+  assert.deepEqual(
+    validateWidgetImage(renderRunMap({ floor: null, path: neato.path }).toString('base64')),
+    [],
+  );
+});
+
+test('an unknown image key is refused', async () => {
+  const { service } = await setup();
+  await assert.rejects(service.renderImage('run-unknown'));
+});
+
+// --- Maintenance -----------------------------------------------------------
+
+test('the estimates count cleaning minutes for the bin, time for the rest', () => {
+  const now = Date.parse('2026-12-15T00:00:00Z');
+  const runs = createFakeVacuula().runs.map(parseRun);
+  const resets = {
+    bin: '2026-12-01T00:00:00Z',
+    filter: '2026-11-15T00:00:00Z',
+    brush: '2026-12-15T00:00:00Z',
+  };
+  const estimates = estimateMaintenance(
+    parsePreferences({ data: createFakeVacuula().preferences }),
+    runs,
+    resets,
+    now,
+  );
+  const bin = estimates.find((e) => e.part === 'bin');
+  // 18 min + (40 - 5 paused - 2 in error) min = 51 min of 90.
+  assert.equal(Math.round(bin.usedMinutes), 51);
+  assert.equal(bin.percentLeft, 43);
+  const filter = estimates.find((e) => e.part === 'filter');
+  assert.equal(filter.percentLeft, 50);
+  assert.equal(filter.due, false);
+});
+
+test('maintenance_due fires once per part, until it is marked done', async () => {
+  let now = Date.parse('2026-01-01T00:00:00Z');
+  const { gladys, service, gen3 } = await setup({ now: () => now });
+  await service.checkMaintenance(GEN3_SERIAL);
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+  now += 70 * DAY; // past the 2-month filter interval
+  await service.checkMaintenance(GEN3_SERIAL);
+  await service.checkMaintenance(GEN3_SERIAL);
+  const due = gladys.fake.sceneEvents.filter((e) => e.key === SCENE_TRIGGER.MAINTENANCE_DUE);
+  assert.equal(due.length, 1);
+  assert.equal(due[0].key, 'maintenance_due');
+  const declared = manifest.scene_triggers.find((t) => t.key === 'maintenance_due');
+  // The variables are the declared ones; the part matches a filter option.
+  assert.deepEqual(Object.keys(due[0].data).sort(), ['device', 'part', 'robot']);
+  assert.deepEqual(
+    declared.variables.map((v) => v.key),
+    ['robot', 'part'],
+  );
+  assert.equal(due[0].data.part, 'filter');
+  assert.ok(
+    declared.fields.find((f) => f.key === 'part').options.some((o) => o.value === 'filter'),
+  );
+  await service.maintenanceDone(gen3, 'filter');
+  await service.checkMaintenance(GEN3_SERIAL);
+  assert.equal(gladys.fake.sceneEvents.filter((e) => e.key === 'maintenance_due').length, 1);
+});
+
+test('the store survives a restart', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'neato-store-'));
+  const file = join(dir, 'store.json');
+  const first = new RobotStore(file);
+  await first.setChoice(GEN3_SERIAL, { mode: 'eco', navigation: 'deep', category: 'house' });
+  await first.markDone(GEN3_SERIAL, 'bin');
+  const second = new RobotStore(file);
+  assert.equal((await second.robot(GEN3_SERIAL)).choice.mode, 'eco');
+});
+
+// --- Robot widget ----------------------------------------------------------
+
+test('every widget content is rendered as sent, in every state', async () => {
+  const { neato, service, gen3, gen4 } = await setup();
+  for (const state of [1, 2, 3]) {
+    neato.state = { result: 'ok', state, action: 1, details: { charge: 50 } };
+    await service.refresh(GEN3_SERIAL);
+    for (const key of Object.keys(WIDGETS)) {
+      for (const language of ['en', 'fr', 'de', 'es']) {
+        for (const vacuum of [gen3, gen4, undefined]) {
+          const content = await get(service, key, { vacuum }, language);
+          assert.deepEqual(
+            validateWidgetContent(content),
+            [],
+            `${key} ${state} ${language} ${vacuum}`,
+          );
+        }
+      }
+    }
+  }
+});
+
+test('the robot widget follows the state of the robot', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  let content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
+  assert.deepEqual(keysOf(content), ['start', 'clean', 'dock', 'locate']);
+  assert.ok(content.components.some((c) => c.type === 'image'));
+  const status = content.components.find((c) => c.type === 'status');
+  assert.ok(status.items.some((item) => item.value === '18 min · 18,8 m² · 14 %'));
+
+  neato.state = { result: 'ok', state: 2, action: 1, details: { charge: 50 } };
+  await service.refresh(GEN3_SERIAL);
+  content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
+  assert.deepEqual(keysOf(content), ['pause', 'stop', 'dock', 'locate']);
+
+  neato.state = { result: 'ok', state: 3, action: 1, details: { charge: 50 } };
+  await service.refresh(GEN3_SERIAL);
+  content = await get(service, ROBOT_WIDGET, { vacuum: gen3, map: 'none' });
+  assert.deepEqual(keysOf(content), ['start', 'stop', 'dock', 'locate']);
+  assert.ok(!content.components.some((c) => c.type === 'image'));
+});
+
+test('the "Clean…" form starts with its values, and they become the defaults', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  neato.calls.length = 0;
+  await act(service, ROBOT_WIDGET, WIDGET_ACTIONS.CLEAN, {
+    settings: { vacuum: gen3 },
+    values: { category: 'spot', mode: 'eco', navigation: 'deep' },
+  });
+  const start = neato.calls.find((c) => c.cmd === 'startCleaning');
+  assert.deepEqual(start.params, {
+    category: 3,
+    mode: 1,
+    navigationMode: 3,
+    spotWidth: 200,
+    spotHeight: 200,
+  });
+  neato.state = { result: 'ok', state: 1, action: 0, details: {} };
+  await service.refresh(GEN3_SERIAL);
+  const content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
+  const form = buttons(content).find((b) => b.action.key === 'clean').action.fields;
+  assert.deepEqual(
+    form.map((f) => f.default),
+    ['spot', 'eco', 'deep'],
+  );
+  // An older core relays the tap without the form: refused.
+  await assert.rejects(
+    act(service, ROBOT_WIDGET, WIDGET_ACTIONS.CLEAN, { settings: { vacuum: gen3 } }),
+  );
+});
+
+test('stop and locate reach the robot', async () => {
+  const { neato, service, gen3, gen4 } = await setup();
+  await act(service, ROBOT_WIDGET, WIDGET_ACTIONS.STOP, { settings: { vacuum: gen3 } });
+  await act(service, ROBOT_WIDGET, WIDGET_ACTIONS.LOCATE, { settings: { vacuum: gen4 } });
+  assert.ok(neato.calls.some((c) => c.cmd === 'stopCleaning'));
+  assert.ok(neato.calls.some((c) => c.ability === 'utilities.find_me'));
+});
+
+test('a D8 to D10 gets the robot widget without map, and a note elsewhere', async () => {
+  const { service, gen4 } = await setup();
+  await service.refresh(GEN4_SERIAL);
+  const robot = await get(service, ROBOT_WIDGET, { vacuum: gen4 });
+  assert.ok(!robot.components.some((c) => c.type === 'image'));
+  const form = buttons(robot).find((b) => b.action.key === 'clean').action.fields;
+  assert.deepEqual(
+    form.map((f) => f.key),
+    ['mode', 'navigation'],
+  );
+  for (const key of [MAINTENANCE_WIDGET, HISTORY_WIDGET]) {
+    const content = await get(service, key, { vacuum: gen4 }, 'fr');
+    assert.ok(content.components.some((c) => c.type === 'text' && /D3 à D7/.test(c.text)));
+  }
+});
+
+// --- Maintenance widget ----------------------------------------------------
+
+test('the maintenance widget shows three estimated gauges and the robot', async () => {
+  const { service, gen3 } = await setup();
+  const content = await get(service, MAINTENANCE_WIDGET, { vacuum: gen3 }, 'fr');
+  assert.equal(content.components.filter((c) => c.type === 'gauge').length, 3);
+  assert.ok(content.components.length <= 8);
+  assert.match(content.components.find((c) => c.type === 'text').text, /Estimations/);
+  const status = content.components.find((c) => c.type === 'status');
+  assert.ok(status.items.some((item) => item.value === 'BotVacD7Connected'));
+  assert.deepEqual(keysOf(content), ['sounds', 'intervals', 'maintenance_done']);
+});
+
+test('the maintenance buttons write the preferences and the dates', async () => {
+  const { neato, service, store, gen3 } = await setup();
+  await act(service, MAINTENANCE_WIDGET, WIDGET_ACTIONS.SOUNDS, {
+    params: { on: false },
+    settings: { vacuum: gen3 },
+  });
+  assert.equal(neato.preferences.robotSounds, false);
+  await act(service, MAINTENANCE_WIDGET, WIDGET_ACTIONS.INTERVALS, {
+    settings: { vacuum: gen3 },
+    values: { bin: '120', filter: String(INTERVAL_CHOICES.filter[4]), brush: '12345' },
+  });
+  assert.equal(neato.preferences.dirtbinAlertReminderInterval, 120);
+  assert.equal(neato.preferences.filterChangeReminderInterval, 3 * 43200);
+  assert.equal(neato.preferences.brushChangeReminderInterval, 6 * 43200, 'refused value kept');
+  const before = (await store.robot(GEN3_SERIAL)).resets.brush;
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  await act(service, MAINTENANCE_WIDGET, WIDGET_ACTIONS.DONE, {
+    settings: { vacuum: gen3 },
+    values: { part: 'brush' },
+  });
+  assert.notEqual((await store.robot(GEN3_SERIAL)).resets.brush, before);
+});
+
+// --- History and quick clean -----------------------------------------------
+
+test('the history lists the runs with their maps and details', async () => {
+  const { service, gen3 } = await setup();
+  const content = await get(service, HISTORY_WIDGET, { vacuum: gen3 }, 'fr');
+  const list = content.components.find((c) => c.type === 'card-list');
+  assert.equal(list.items.length, 2);
+  assert.match(list.items[0].image, /^run-/);
+  assert.equal(list.items[1].image, undefined);
+  assert.equal(list.items[1].badge.text, 'Erreur');
+  assert.match(list.items[1].description, /brush stuck/);
+});
+
+test('the quick clean buttons start their presets', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  const settings = { vacuum: gen3, button_1: 'house_eco', button_4: 'none' };
+  const content = await get(service, QUICK_CLEAN_WIDGET, settings);
+  assert.deepEqual(keysOf(content), ['quick_1', 'quick_2', 'quick_3']);
+  const first = buttons(content)[0].action;
+  neato.calls.length = 0;
+  await act(service, QUICK_CLEAN_WIDGET, first.key, { params: first.params, settings });
+  assert.deepEqual(neato.calls.find((c) => c.cmd === 'startCleaning').params, {
+    category: 2,
+    mode: 1,
+    navigationMode: 1,
+  });
+});
+
+test('the quick clean defaults match the manifest', () => {
+  const widget = manifest.widgets.find((w) => w.key === QUICK_CLEAN_WIDGET);
+  for (const setting of widget.settings.filter((s) => s.key.startsWith('button_'))) {
+    assert.ok(setting.options.some((o) => o.value === setting.default));
+  }
+});
+
+// --- Scene actions ---------------------------------------------------------
+
+test('the start_cleaning scene action passes navigation and area', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  neato.calls.length = 0;
+  await SCENE_ACTIONS.start_cleaning({
+    fields: { device: gen3, mode: 'eco', navigation: 'extra_care', category: 'house' },
+    service,
+  });
+  assert.deepEqual(neato.calls.find((c) => c.cmd === 'startCleaning').params, {
+    category: 2,
+    mode: 1,
+    navigationMode: 2,
+  });
+  assert.deepEqual(await SCENE_ACTIONS.stop_cleaning({ fields: { device: gen3 }, service }), {
+    done: true,
+  });
+  assert.deepEqual(await SCENE_ACTIONS.locate_robot({ fields: { device: gen3 }, service }), {
+    done: true,
+  });
+});

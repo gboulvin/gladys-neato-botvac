@@ -32,11 +32,18 @@ Maps, zones, schedules and the cleaning history are managed in the Vacuula web p
 
 ## Scenes and dashboards
 
-**Triggers**: _Cleaning finished_ and _Robot error_ (stuck, dust bin full...), with a robot filter and the `robot` and `error` variables.
+**Triggers**: _Cleaning finished_ and _Robot error_ (stuck, dust bin full...), with a robot filter and the variables `robot` and `error`; _Maintenance due_ (D3 to D7), when the estimate of the dust bin, filter or brush reaches its interval, with a robot and part filter and the variables `robot` and `part`. It is sent once, until the maintenance is reported done.
 
-**Actions**: _Start cleaning_ (eco or turbo mode, resumes a paused cleaning), _Pause cleaning_ and _Return to dock_.
+**Actions**: _Start cleaning_ (eco or normal power, normal, extra care or deep navigation, whole house or a 2 × 2 m spot; resumes a paused cleaning), _Pause cleaning_, _Stop cleaning_, _Return to dock_ and _Locate the robot_ (it plays a sound).
 
-**Widget** _Neato robot_: battery, state (including "Offline" when the robot is not connected to Vacuula) and start, pause and dock buttons of the robot chosen in the widget settings.
+**Widgets**: four to choose from, each for the robot chosen in its settings.
+
+- _Neato robot_: state, battery, map of the last cleaning ("Map" setting: last cleaning or no map), current settings, summary of the last cleaning (duration · area · battery), alert, and four buttons following the state: _Start_, _Clean…_ (area, power, navigation form; your choices become those of _Start_), _Dock_, _Locate_ when idle; _Pause_ or _Resume_, _Stop_, _Dock_, _Locate_ while cleaning.
+- _Neato maintenance_ (D3 to D7): gauges of the dust bin, filter and brush, as **estimated** time left: the robot only gives its reminder intervals, so the integration counts the minutes of cleaning since the bin was last emptied and the time since the filter and brush were last changed. The count starts at installation: report each maintenance with _Maintenance done…_. The widget also shows the model, firmware, battery cycles and manufacturing date, and lets you mute the robot and change the intervals (_Intervals…_).
+- _Neato cleanings_ (D3 to D7): the last 8 cleanings recorded by Vacuula, with their map, status and details (battery, pauses, error...).
+- _Neato quick clean_: four buttons whose cleaning you choose in the settings (house normal, eco, careful or deep, spot), for a wall tablet.
+
+The Botvac D8 to D10 get a partial support: commands, state, battery and the _Robot_ and _Quick clean_ widgets, without map, history or maintenance.
 
 ## Troubleshooting
 
