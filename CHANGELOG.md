@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- The _Neato robot_ widget shows the state in a colored tile named after the robot, next to the battery, instead of a status row and a heading.
+
 ## [1.5.1] - 2026-12-18
 
 ### Fixed

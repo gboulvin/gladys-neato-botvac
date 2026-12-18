@@ -19,6 +19,7 @@ import {
   WIDGETS,
   WIDGET_ACTIONS,
 } from '../src/widgets.js';
+import { ROBOT_STATE_TEXT } from '../src/texts.js';
 import { GEN3_SERIAL, GEN4_SERIAL, createFakeVacuula } from './fixtures.js';
 
 const manifest = JSON.parse(
@@ -270,7 +271,7 @@ test('the "Clean…" form starts with its values, and they become the defaults',
   // One status row per setting.
   const rows = content.components.find((c) => c.type === 'status').items;
   assert.deepEqual(
-    rows.slice(1, 4).map((row) => [row.label, row.value]),
+    rows.slice(0, 3).map((row) => [row.label, row.value]),
     [
       ['Zone', 'Ciblé 3 × 1,5 m'],
       ['Puissance', 'Éco'],
@@ -307,6 +308,29 @@ test('the spot size of the widget settings is offered, and kept within 1 to 4 m'
   assert.ok(zone.options.some((o) => o.value === 'spot_250x400'));
 });
 
+test('the state tile fits and follows the state', async () => {
+  const { neato, service, gen3 } = await setup();
+  const cases = [
+    [{ state: 2, action: 1 }, 'info', 'wind'],
+    [{ state: 2, action: 4 }, 'info', 'corner-down-left'],
+    [{ state: 3, action: 1 }, 'warning', 'pause-circle'],
+    [{ state: 4, action: 0, error: 'ui_error_brush_stuck' }, 'danger', 'alert-triangle'],
+    [{ state: 1, action: 0, details: { isDocked: true } }, 'success', 'home'],
+  ];
+  for (const [state, color, icon] of cases) {
+    neato.state = { result: 'ok', details: {}, ...state };
+    await service.refresh(GEN3_SERIAL);
+    for (const language of ['en', 'fr', 'de', 'es']) {
+      const content = await get(service, ROBOT_WIDGET, { vacuum: gen3 }, language);
+      const tile = content.components.find((c) => c.type === 'value');
+      assert.equal(tile.color, color);
+      assert.equal(tile.icon, icon);
+      const text = typeof tile.value === 'string' ? tile.value : tile.value[language];
+      assert.ok(text.length <= 12, `${language}: ${text}`);
+    }
+  }
+});
+
 test('a charging robot says so', async () => {
   const { neato, service, gen3 } = await setup();
   neato.state = {
@@ -317,8 +341,11 @@ test('a charging robot says so', async () => {
   };
   await service.refresh(GEN3_SERIAL);
   const content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
-  assert.equal(content.components[0].text, 'Rosie · En charge');
-  assert.equal(content.components.find((c) => c.type === 'value').icon, 'battery-charging');
+  const [state, battery] = content.components.filter((c) => c.type === 'value');
+  assert.equal(state.label, 'Rosie');
+  assert.equal(state.value, ROBOT_STATE_TEXT.charging);
+  assert.equal(state.color, 'success');
+  assert.equal(battery.icon, 'battery-charging');
 });
 
 test('a map Vacuula cannot serve leaves no empty frame', async () => {
