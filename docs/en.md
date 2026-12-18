@@ -48,6 +48,8 @@ The Botvac D8 to D10 get a partial support: commands, state, battery and the _Ro
 ## Troubleshooting
 
 - **"Could not reach the Vacuula server"**: check the address and the port, that the server is running, and that the Gladys machine can reach it (`curl http://<address>:8050/api/robots`).
+- **No "Dock" button**: a Botvac D3 to D7 only returns to its dock during a cleaning or when paused, not when it stopped elsewhere (a robot limit, the Vacuula page does the same). The button only shows when the robot accepts it.
+- **The dust bin does not move**: it counts the minutes of cleaning done since installation (or since the last "Maintenance done…"). Older cleanings do not count; the gauge goes down with the next cleaning.
 - **No map**: the widget only shows the maps Vacuula can serve. When one is missing, the integration log says why ("Map of run ... unavailable").
 - **Robot "Offline"**: it is switched off, out of Wi-Fi or disconnected from Vacuula. Check it in the Vacuula web page; restarting the robot often does it.
 

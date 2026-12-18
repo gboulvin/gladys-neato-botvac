@@ -48,6 +48,8 @@ Los Botvac D8 a D10 tienen un soporte parcial: órdenes, estado, batería y los 
 ## Solución de problemas
 
 - **«No se pudo contactar con el servidor Vacuula»**: comprueba la dirección y el puerto, que el servidor esté en marcha y que la máquina de Gladys pueda alcanzarlo (`curl http://<dirección>:8050/api/robots`).
+- **Sin botón «Base»**: un Botvac D3 a D7 solo vuelve a su base durante una limpieza o en pausa, no cuando se ha parado en otro sitio (límite del robot, la página de Vacuula hace lo mismo). El botón solo aparece cuando el robot lo acepta.
+- **El depósito no cambia**: cuenta los minutos de limpieza desde la instalación (o desde el último «Mantenimiento hecho…»). Las limpiezas anteriores no cuentan; el indicador baja con la próxima limpieza.
 - **Sin mapa**: el widget solo muestra los mapas que Vacuula puede servir. Si falta uno, el registro de la integración indica el motivo («Map of run ... unavailable»).
 - **Robot «Sin conexión»**: está apagado, fuera del Wi-Fi o desconectado de Vacuula. Compruébalo en la página web de Vacuula; reiniciar el robot suele bastar.
 

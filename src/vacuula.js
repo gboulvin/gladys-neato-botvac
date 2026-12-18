@@ -50,6 +50,12 @@ export function parseGen3State(raw) {
     battery: Number.isFinite(Number(details.charge)) ? Number(details.charge) : null,
     charging: details.isCharging === true,
     docked: details.isDocked === true,
+    // Whether "return to base" can work now, as the Vacuula page decides it:
+    // the robot accepts it, or a pause first makes it accept it. A robot
+    // standing idle away from its dock refuses it (`command_rejected`).
+    canDock: raw.availableCommands
+      ? raw.availableCommands.goToBase === true || raw.availableCommands.pause === true
+      : null,
   };
 }
 
@@ -69,6 +75,8 @@ export function parseGen4State(body) {
     battery: Number.isFinite(Number(details.charge)) ? Number(details.charge) : null,
     charging: details.is_charging === true,
     docked: details.is_docked === true,
+    // Not read on the D8 to D10: the button stays and the robot decides.
+    canDock: null,
   };
 }
 
@@ -214,6 +222,16 @@ export function normalizeServerUrl(value) {
   return withScheme.replace(/\/+$/, '');
 }
 
+/**
+ * A path segment for Vacuula. The server matches the raw path and never
+ * decodes it: a run id such as `2026-12-16T19:25:18Z` must keep its colons
+ * (`%3A` would name a folder that does not exist). Colons are allowed as is
+ * in a path segment (RFC 3986 `pchar`); everything else is still escaped.
+ */
+export function pathSegment(value) {
+  return encodeURIComponent(String(value)).replace(/%3A/gi, ':');
+}
+
 export class VacuulaClient {
   constructor({ fetchImpl = (...args) => globalThis.fetch(...args) } = {}) {
     this.fetch = fetchImpl;
@@ -275,7 +293,7 @@ export class VacuulaClient {
 
   /** Relay one command to a robot, return the robot's answer. */
   async send(serial, command) {
-    const res = await this.request(`/api/robot/${encodeURIComponent(serial)}/command`, {
+    const res = await this.request(`/api/robot/${pathSegment(serial)}/command`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(command),
@@ -372,7 +390,7 @@ export class VacuulaClient {
 
   /** The cleanings Vacuula recorded for a robot, the most recent first. */
   async listRuns(serial) {
-    const rows = await this.getJson(`/api/robot/${encodeURIComponent(serial)}/runs`);
+    const rows = await this.getJson(`/api/robot/${pathSegment(serial)}/runs`);
     return (Array.isArray(rows) ? rows : [])
       .map(parseRun)
       .sort((a, b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? '')));
@@ -383,11 +401,11 @@ export class VacuulaClient {
    * aligned cell for cell. The floor is null when Vacuula has none.
    */
   async getRunMaps(serial, runId) {
-    const base = `/api/robot/${encodeURIComponent(serial)}`;
-    const path = await this.getJson(`${base}/run/${encodeURIComponent(runId)}`);
+    const base = `/api/robot/${pathSegment(serial)}`;
+    const path = await this.getJson(`${base}/run/${pathSegment(runId)}`);
     let floor = null;
     try {
-      floor = await this.getJson(`${base}/maps/${encodeURIComponent(runId)}`);
+      floor = await this.getJson(`${base}/maps/${pathSegment(runId)}`);
     } catch {
       // A run without a floor map still has its path.
     }

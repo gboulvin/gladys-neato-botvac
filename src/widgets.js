@@ -273,8 +273,11 @@ function robotButtons(view, choice, settings) {
     style: 'secondary',
     action: { key, params: {}, ...extra },
   });
+  // "Base" only when it can work: not on the dock already, and not when the
+  // robot says it would refuse (a D3 to D7 standing idle away from its dock).
+  const canDock = !snapshot?.docked && (snapshot?.busy || snapshot?.canDock !== false);
   const tail = [
-    button(WIDGET_ACTIONS.DOCK, WIDGET_TEXT.dock, 'home'),
+    ...(canDock ? [button(WIDGET_ACTIONS.DOCK, WIDGET_TEXT.dock, 'home')] : []),
     button(WIDGET_ACTIONS.LOCATE, WIDGET_TEXT.locate, 'bell'),
   ];
   if (snapshot?.busy) {

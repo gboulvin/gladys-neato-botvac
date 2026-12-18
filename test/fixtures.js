@@ -27,6 +27,7 @@ export function createFakeVacuula() {
       state: 1,
       action: 0,
       details: { charge: 80, isCharging: true, isDocked: true },
+      availableCommands: { start: true, stop: false, pause: false, resume: false, goToBase: false },
     },
     // Body of the `state.show` answer of the Gen4 robot.
     gen4State: {
@@ -53,11 +54,11 @@ export function createFakeVacuula() {
     // Vacuula history rows of the Gen3 robot, and the grids of their maps.
     runs: [
       {
-        id: 41,
+        id: '2026-12-14T09:00:00Z',
         robot: GEN3_SERIAL,
-        persistent_map: 41,
+        persistent_map: '2026-12-14T09:00:00Z',
         run: {
-          status: 'done',
+          status: 'complete',
           launched_from: 'button',
           error: '',
           category: 2,
@@ -75,7 +76,7 @@ export function createFakeVacuula() {
         },
       },
       {
-        id: 40,
+        id: '2026-12-12T09:00:00Z',
         robot: GEN3_SERIAL,
         persistent_map: null,
         run: {
@@ -169,7 +170,7 @@ export function createFakeVacuula() {
       }
       return reply(200, { result: 'ok' });
     }
-    const history = pathname.match(/^\/api\/robot\/([^/]+)\/(runs|run|maps)(?:\/(\d+))?$/);
+    const history = pathname.match(/^\/api\/robot\/([^/]+)\/(runs|run|maps)(?:\/([^/]+))?$/);
     if (history) {
       const [, serial, kind, id] = history;
       const robot = fake.robots[decodeURIComponent(serial)];
@@ -177,6 +178,8 @@ export function createFakeVacuula() {
       if (kind === 'runs') {
         return reply(200, robot.type === 'neato.gen3' ? fake.runs : []);
       }
+      // Like Vacuula, the raw path is matched, never decoded: an id sent as
+      // `2026-12-14T09%3A00%3A00Z` is not found.
       const run = fake.runs.find((row) => String(row.id) === id);
       if (!run) return reply(404, { error: 'Not Found' });
       if (kind === 'maps') return fake.floor ? reply(200, fake.floor) : reply(404, {});
