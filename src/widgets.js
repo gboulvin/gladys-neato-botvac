@@ -145,31 +145,49 @@ const fit = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` :
 /** Text and color of the state, from the last snapshot of the robot. */
 export function describeState(snapshot, offline) {
   if (offline) {
-    return { value: ROBOT_STATE_TEXT.offline, color: WIDGET_COLORS.DANGER };
+    return { state: 'offline', value: ROBOT_STATE_TEXT.offline, color: WIDGET_COLORS.DANGER };
   }
   if (!snapshot) {
-    return { value: ROBOT_STATE_TEXT.idle, color: WIDGET_COLORS.NEUTRAL };
+    return { state: 'idle', value: ROBOT_STATE_TEXT.idle, color: WIDGET_COLORS.NEUTRAL };
   }
   if (snapshot.error) {
-    return { value: ROBOT_STATE_TEXT.error, color: WIDGET_COLORS.DANGER };
+    return { state: 'error', value: ROBOT_STATE_TEXT.error, color: WIDGET_COLORS.DANGER };
   }
   if (snapshot.cleaning) {
-    return { value: ROBOT_STATE_TEXT.cleaning, color: WIDGET_COLORS.INFO };
+    return { state: 'cleaning', value: ROBOT_STATE_TEXT.cleaning, color: WIDGET_COLORS.INFO };
   }
   if (snapshot.docking) {
-    return { value: ROBOT_STATE_TEXT.docking, color: WIDGET_COLORS.INFO };
+    return { state: 'docking', value: ROBOT_STATE_TEXT.docking, color: WIDGET_COLORS.INFO };
   }
   if (snapshot.paused) {
-    return { value: ROBOT_STATE_TEXT.paused, color: WIDGET_COLORS.WARNING };
+    return { state: 'paused', value: ROBOT_STATE_TEXT.paused, color: WIDGET_COLORS.WARNING };
   }
   if (snapshot.charging) {
-    return { value: ROBOT_STATE_TEXT.charging, color: WIDGET_COLORS.SUCCESS };
+    return { state: 'charging', value: ROBOT_STATE_TEXT.charging, color: WIDGET_COLORS.SUCCESS };
   }
   if (snapshot.docked) {
-    return { value: ROBOT_STATE_TEXT.docked, color: WIDGET_COLORS.SUCCESS };
+    return { state: 'docked', value: ROBOT_STATE_TEXT.docked, color: WIDGET_COLORS.SUCCESS };
   }
-  return { value: ROBOT_STATE_TEXT.idle, color: WIDGET_COLORS.NEUTRAL };
+  return { state: 'idle', value: ROBOT_STATE_TEXT.idle, color: WIDGET_COLORS.NEUTRAL };
 }
+
+// Icon of the state tile.
+const STATE_ICON = {
+  offline: 'wifi-off',
+  error: 'alert-triangle',
+  cleaning: 'wind',
+  docking: 'corner-down-left',
+  paused: 'pause-circle',
+  charging: 'battery-charging',
+  docked: 'home',
+  idle: 'moon',
+};
+
+// A tile holds 12 characters: shorter words where the state text is longer.
+const STATE_TILE_TEXT = {
+  docking: { en: 'Docking', fr: 'Retour base', de: 'Zur Station', es: 'A la base' },
+  docked: { en: 'Docked', fr: 'Sur la base', de: 'In Station', es: 'En la base' },
+};
 
 function percentColor(percent) {
   if (percent < 10) {
@@ -320,8 +338,19 @@ async function robotContent(service, { settings = {}, language }) {
     return message(WIDGET_TEXT.noRobot, L);
   }
   const choice = await service.choiceOf(view.serial);
+  const { state, value, color } = describeState(view.snapshot, view.offline);
   const components = [
-    heading(view, L),
+    // State tile, colored by the state, labelled with the robot name: no
+    // heading (2 tiles, the map, the status and 4 buttons fill the budget of
+    // 8). index.js nudges the widget on every change. Two tiles share one
+    // row: the battery takes half of it.
+    {
+      type: 'value',
+      label: fit(view.name, 24),
+      icon: STATE_ICON[state],
+      value: STATE_TILE_TEXT[state] ?? value,
+      color,
+    },
     // Live tile, bound to the feature: follows the published states.
     {
       type: 'value',
@@ -342,10 +371,8 @@ async function robotContent(service, { settings = {}, language }) {
     }
   }
 
-  const { value, color } = describeState(view.snapshot, view.offline);
   const navigationText = view.gen4 ? CHOICE_TEXT.gen4Navigation : CHOICE_TEXT.navigation;
   const items = [
-    { label: L(WIDGET_TEXT.state), value: L(value), icon: 'activity', color },
     // One row per setting: a bare "Normal · Normale" says too little.
     ...(view.gen4
       ? []
