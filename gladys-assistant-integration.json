@@ -414,13 +414,53 @@
             {
               "value": "spot",
               "label": {
-                "en": "Spot 2 × 2 m (D3–D7)",
-                "fr": "Localisé 2 × 2 m (D3–D7)",
-                "de": "Punkt 2 × 2 m (D3–D7)",
-                "es": "Puntual 2 × 2 m (D3–D7)"
+                "en": "Spot (D3–D7)",
+                "fr": "Ciblé (D3–D7)",
+                "de": "Punkt (D3–D7)",
+                "es": "Puntual (D3–D7)"
               }
             }
           ]
+        },
+        {
+          "key": "spot_length",
+          "type": "number",
+          "label": {
+            "en": "Spot length (cm)",
+            "fr": "Longueur de la zone ciblée (cm)",
+            "de": "Länge der Punktreinigung (cm)",
+            "es": "Longitud de la zona puntual (cm)"
+          },
+          "description": {
+            "en": "100 to 400 cm, in front of the robot (D3 to D7).",
+            "fr": "100 à 400 cm, devant le robot (D3 à D7).",
+            "de": "100 bis 400 cm, vor dem Roboter (D3 bis D7).",
+            "es": "100 a 400 cm, delante del robot (D3 a D7)."
+          },
+          "required": false,
+          "default": 200,
+          "min": 100,
+          "max": 400
+        },
+        {
+          "key": "spot_width",
+          "type": "number",
+          "label": {
+            "en": "Spot width (cm)",
+            "fr": "Largeur de la zone ciblée (cm)",
+            "de": "Breite der Punktreinigung (cm)",
+            "es": "Anchura de la zona puntual (cm)"
+          },
+          "description": {
+            "en": "100 to 400 cm, across the robot (D3 to D7).",
+            "fr": "100 à 400 cm, de part et d'autre du robot (D3 à D7).",
+            "de": "100 bis 400 cm, quer zum Roboter (D3 bis D7).",
+            "es": "100 a 400 cm, a lo ancho del robot (D3 a D7)."
+          },
+          "required": false,
+          "default": 200,
+          "min": 100,
+          "max": 400
         }
       ],
       "outputs": [
@@ -665,6 +705,46 @@
               }
             }
           ]
+        },
+        {
+          "key": "spot_length",
+          "type": "number",
+          "label": {
+            "en": "Spot length (cm)",
+            "fr": "Longueur de la zone ciblée (cm)",
+            "de": "Länge der Punktreinigung (cm)",
+            "es": "Longitud de la zona puntual (cm)"
+          },
+          "description": {
+            "en": "100 to 400 cm, in front of the robot (D3 to D7).",
+            "fr": "100 à 400 cm, devant le robot (D3 à D7).",
+            "de": "100 bis 400 cm, vor dem Roboter (D3 bis D7).",
+            "es": "100 a 400 cm, delante del robot (D3 a D7)."
+          },
+          "required": false,
+          "default": 200,
+          "min": 100,
+          "max": 400
+        },
+        {
+          "key": "spot_width",
+          "type": "number",
+          "label": {
+            "en": "Spot width (cm)",
+            "fr": "Largeur de la zone ciblée (cm)",
+            "de": "Breite der Punktreinigung (cm)",
+            "es": "Anchura de la zona puntual (cm)"
+          },
+          "description": {
+            "en": "100 to 400 cm, across the robot (D3 to D7).",
+            "fr": "100 à 400 cm, de part et d'autre du robot (D3 à D7).",
+            "de": "100 bis 400 cm, quer zum Roboter (D3 bis D7).",
+            "es": "100 a 400 cm, a lo ancho del robot (D3 a D7)."
+          },
+          "required": false,
+          "default": 200,
+          "min": 100,
+          "max": 400
         }
       ],
       "action_timeout_seconds": 30
@@ -810,7 +890,7 @@
               "value": "spot_turbo",
               "label": {
                 "en": "Spot (D3–D7)",
-                "fr": "Localisé (D3–D7)",
+                "fr": "Ciblé (D3–D7)",
                 "de": "Punkt (D3–D7)",
                 "es": "Puntual (D3–D7)"
               }
@@ -819,7 +899,7 @@
               "value": "spot_eco",
               "label": {
                 "en": "Spot · eco (D3–D7)",
-                "fr": "Localisé · éco (D3–D7)",
+                "fr": "Ciblé · éco (D3–D7)",
                 "de": "Punkt · Eco (D3–D7)",
                 "es": "Puntual · eco (D3–D7)"
               }
@@ -887,7 +967,7 @@
               "value": "spot_turbo",
               "label": {
                 "en": "Spot (D3–D7)",
-                "fr": "Localisé (D3–D7)",
+                "fr": "Ciblé (D3–D7)",
                 "de": "Punkt (D3–D7)",
                 "es": "Puntual (D3–D7)"
               }
@@ -896,7 +976,7 @@
               "value": "spot_eco",
               "label": {
                 "en": "Spot · eco (D3–D7)",
-                "fr": "Localisé · éco (D3–D7)",
+                "fr": "Ciblé · éco (D3–D7)",
                 "de": "Punkt · Eco (D3–D7)",
                 "es": "Puntual · eco (D3–D7)"
               }
@@ -964,7 +1044,7 @@
               "value": "spot_turbo",
               "label": {
                 "en": "Spot (D3–D7)",
-                "fr": "Localisé (D3–D7)",
+                "fr": "Ciblé (D3–D7)",
                 "de": "Punkt (D3–D7)",
                 "es": "Puntual (D3–D7)"
               }
@@ -973,7 +1053,7 @@
               "value": "spot_eco",
               "label": {
                 "en": "Spot · eco (D3–D7)",
-                "fr": "Localisé · éco (D3–D7)",
+                "fr": "Ciblé · éco (D3–D7)",
                 "de": "Punkt · Eco (D3–D7)",
                 "es": "Puntual · eco (D3–D7)"
               }
@@ -1041,7 +1121,7 @@
               "value": "spot_turbo",
               "label": {
                 "en": "Spot (D3–D7)",
-                "fr": "Localisé (D3–D7)",
+                "fr": "Ciblé (D3–D7)",
                 "de": "Punkt (D3–D7)",
                 "es": "Puntual (D3–D7)"
               }
@@ -1050,7 +1130,7 @@
               "value": "spot_eco",
               "label": {
                 "en": "Spot · eco (D3–D7)",
-                "fr": "Localisé · éco (D3–D7)",
+                "fr": "Ciblé · éco (D3–D7)",
                 "de": "Punkt · Eco (D3–D7)",
                 "es": "Puntual · eco (D3–D7)"
               }
@@ -1065,6 +1145,46 @@
               }
             }
           ]
+        },
+        {
+          "key": "spot_length",
+          "type": "number",
+          "label": {
+            "en": "Spot length (cm)",
+            "fr": "Longueur de la zone ciblée (cm)",
+            "de": "Länge der Punktreinigung (cm)",
+            "es": "Longitud de la zona puntual (cm)"
+          },
+          "description": {
+            "en": "100 to 400 cm, in front of the robot (D3 to D7).",
+            "fr": "100 à 400 cm, devant le robot (D3 à D7).",
+            "de": "100 bis 400 cm, vor dem Roboter (D3 bis D7).",
+            "es": "100 a 400 cm, delante del robot (D3 a D7)."
+          },
+          "required": false,
+          "default": 200,
+          "min": 100,
+          "max": 400
+        },
+        {
+          "key": "spot_width",
+          "type": "number",
+          "label": {
+            "en": "Spot width (cm)",
+            "fr": "Largeur de la zone ciblée (cm)",
+            "de": "Breite der Punktreinigung (cm)",
+            "es": "Anchura de la zona puntual (cm)"
+          },
+          "description": {
+            "en": "100 to 400 cm, across the robot (D3 to D7).",
+            "fr": "100 à 400 cm, de part et d'autre du robot (D3 à D7).",
+            "de": "100 bis 400 cm, quer zum Roboter (D3 bis D7).",
+            "es": "100 a 400 cm, a lo ancho del robot (D3 a D7)."
+          },
+          "required": false,
+          "default": 200,
+          "min": 100,
+          "max": 400
         }
       ],
       "action_timeout_seconds": 30

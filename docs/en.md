@@ -34,20 +34,21 @@ Maps, zones, schedules and the cleaning history are managed in the Vacuula web p
 
 **Triggers**: _Cleaning finished_ and _Robot error_ (stuck, dust bin full...), with a robot filter and the variables `robot` and `error`; _Maintenance due_ (D3 to D7), when the estimate of the dust bin, filter or brush reaches its interval, with a robot and part filter and the variables `robot` and `part`. It is sent once, until the maintenance is reported done.
 
-**Actions**: _Start cleaning_ (eco or normal power, normal, extra care or deep navigation, whole house or a 2 × 2 m spot; resumes a paused cleaning), _Pause cleaning_, _Stop cleaning_, _Return to dock_ and _Locate the robot_ (it plays a sound).
+**Actions**: _Start cleaning_ (eco or normal power, normal, extra care or deep navigation, whole house or a spot of 1 to 4 m per side, length and width of your choice; resumes a paused cleaning), _Pause cleaning_, _Stop cleaning_, _Return to dock_ and _Locate the robot_ (it plays a sound).
 
 **Widgets**: four to choose from, each for the robot chosen in its settings.
 
-- _Neato robot_: state, battery, map of the last cleaning ("Map" setting: last cleaning or no map), current settings, summary of the last cleaning (duration · area · battery), alert, and four buttons following the state: _Start_, _Clean…_ (area, power, navigation form; your choices become those of _Start_), _Dock_, _Locate_ when idle; _Pause_ or _Resume_, _Stop_, _Dock_, _Locate_ while cleaning.
+- _Neato robot_: state, battery, map of the last cleaning ("Map" setting: last cleaning or no map), current settings (area, power, navigation, one row each), "Charging" while the robot charges, summary of the last cleaning (duration · area · battery), alert, and four buttons following the state: _Start_, _Clean…_ (area, power, navigation form; the area offers the whole house and spots from 1 × 1 m to 4 × 4 m, plus the size set in the widget; your choices become those of _Start_), _Dock_, _Locate_ when idle; _Pause_ or _Resume_, _Stop_, _Dock_, _Locate_ while cleaning.
 - _Neato maintenance_ (D3 to D7): gauges of the dust bin, filter and brush, as **estimated** time left: the robot only gives its reminder intervals, so the integration counts the minutes of cleaning since the bin was last emptied and the time since the filter and brush were last changed. The count starts at installation: report each maintenance with _Maintenance done…_. The widget also shows the model, firmware, battery cycles and manufacturing date, and lets you mute the robot and change the intervals (_Intervals…_).
 - _Neato cleanings_ (D3 to D7): the last 8 cleanings recorded by Vacuula, with their map, status and details (battery, pauses, error...).
-- _Neato quick clean_: four buttons whose cleaning you choose in the settings (house normal, eco, careful or deep, spot), for a wall tablet.
+- _Neato quick clean_: four buttons whose cleaning you choose in the settings (house normal, eco, careful or deep, spot of the size set in the widget), for a wall tablet.
 
 The Botvac D8 to D10 get a partial support: commands, state, battery and the _Robot_ and _Quick clean_ widgets, without map, history or maintenance.
 
 ## Troubleshooting
 
 - **"Could not reach the Vacuula server"**: check the address and the port, that the server is running, and that the Gladys machine can reach it (`curl http://<address>:8050/api/robots`).
+- **No map**: the widget only shows the maps Vacuula can serve. When one is missing, the integration log says why ("Map of run ... unavailable").
 - **Robot "Offline"**: it is switched off, out of Wi-Fi or disconnected from Vacuula. Check it in the Vacuula web page; restarting the robot often does it.
 
 ## Help

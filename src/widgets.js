@@ -26,7 +26,7 @@ import { createLogger, WIDGET_COLORS } from '@gladysassistant/integration-sdk';
 import { FEATURE } from './devices/vacuum.js';
 import { humanizeCode } from './devices/index.js';
 import { PARTS } from './maintenance.js';
-import { CLEANING_CATEGORIES, CLEANING_MODES, NAVIGATION_MODES } from './vacuula.js';
+import { CLEANING_MODES, NAVIGATION_MODES, SPOT_DEFAULT_CM, spotSide } from './vacuula.js';
 import {
   CHOICE_TEXT,
   LEFT_TEXT,
@@ -40,6 +40,8 @@ import {
   formatDuration,
   formatMinutes,
   formatRunSummary,
+  perLanguage,
+  spotLabel,
 } from './texts.js';
 
 const logger = createLogger({ name: 'widgets' });
@@ -64,6 +66,47 @@ export const WIDGET_ACTIONS = {
 
 // Map setting of the robot widget.
 export const MAP_CHOICES = ['last_run', 'none'];
+
+// Spot sizes offered in the "Clean…" form, length × width in centimetres
+// (100 to 400 per side, like the Vacuula web page). The size set in the
+// widget settings and the one last used are offered too.
+export const SPOT_PRESETS = [
+  [100, 100],
+  [150, 150],
+  [200, 200],
+  [300, 300],
+  [400, 400],
+  [200, 100],
+  [300, 200],
+  [400, 200],
+];
+
+// Value of the "Area" field: `house`, or `spot_<length>x<width>`.
+const spotValue = (length, width) => `spot_${length}x${width}`;
+
+/** `{ category, spotLength, spotWidth }` of an "Area" value, or null. */
+export function parseZone(value) {
+  if (value === 'house') {
+    return { category: 'house' };
+  }
+  const match = /^spot_(\d{3})x(\d{3})$/.exec(String(value));
+  if (!match) {
+    return null;
+  }
+  return { category: 'spot', spotLength: spotSide(match[1]), spotWidth: spotSide(match[2]) };
+}
+
+/** The spot size of a widget's settings (length × width, centimetres). */
+export function settingsSpot(settings = {}) {
+  return [
+    spotSide(settings.spot_length ?? SPOT_DEFAULT_CM),
+    spotSide(settings.spot_width ?? SPOT_DEFAULT_CM),
+  ];
+}
+
+// Waiting longer for a map would delay the whole widget (15 s ack): past
+// this, the widget shows without it and the map shows at the next refresh.
+const MAP_WAIT_MS = 6000;
 
 // Cleaning presets of the quick_clean widget: `<category>_<variant>`.
 export const QUICK_PRESETS = {
@@ -118,6 +161,9 @@ export function describeState(snapshot, offline) {
   }
   if (snapshot.paused) {
     return { value: ROBOT_STATE_TEXT.paused, color: WIDGET_COLORS.WARNING };
+  }
+  if (snapshot.charging) {
+    return { value: ROBOT_STATE_TEXT.charging, color: WIDGET_COLORS.SUCCESS };
   }
   if (snapshot.docked) {
     return { value: ROBOT_STATE_TEXT.docked, color: WIDGET_COLORS.SUCCESS };
@@ -197,8 +243,28 @@ function closestChoice(part, minutes) {
 
 // --- Robot widget ------------------------------------------------------------
 
+/** The "Area" field: whole house, or a spot of one of the offered sizes. */
+function zoneField(choice, settings) {
+  const sizes = [...SPOT_PRESETS, settingsSpot(settings), [choice.spotLength, choice.spotWidth]];
+  const values = ['house', ...new Set(sizes.map(([length, width]) => spotValue(length, width)))];
+  const labels = Object.fromEntries(
+    values.map((value) => {
+      const zone = parseZone(value);
+      return [
+        value,
+        zone.category === 'house'
+          ? CHOICE_TEXT.category.house
+          : perLanguage((language) => spotLabel(zone.spotLength, zone.spotWidth, language)),
+      ];
+    }),
+  );
+  const current =
+    choice.category === 'spot' ? spotValue(choice.spotLength, choice.spotWidth) : 'house';
+  return selectField('zone', WIDGET_TEXT.category, values, labels, current);
+}
+
 /** The four buttons of the robot widget, following its state. */
-function robotButtons(view, choice) {
+function robotButtons(view, choice, settings) {
   const { snapshot } = view;
   const button = (key, label, icon, extra = {}) => ({
     type: 'button',
@@ -227,17 +293,7 @@ function robotButtons(view, choice) {
   }
   const navigations = view.gen4 ? ['normal', 'extra_care'] : NAVIGATION_MODES;
   const fields = [
-    ...(view.gen4
-      ? []
-      : [
-          selectField(
-            'category',
-            WIDGET_TEXT.category,
-            CLEANING_CATEGORIES,
-            CHOICE_TEXT.category,
-            choice.category,
-          ),
-        ]),
+    ...(view.gen4 ? [] : [zoneField(choice, settings)]),
     selectField('mode', WIDGET_TEXT.mode, CLEANING_MODES, CHOICE_TEXT.mode, choice.mode),
     selectField(
       'navigation',
@@ -267,7 +323,7 @@ async function robotContent(service, { settings = {}, language }) {
     {
       type: 'value',
       label: WIDGET_TEXT.battery,
-      icon: 'battery',
+      icon: view.snapshot?.charging ? 'battery-charging' : 'battery',
       device_feature: `${view.device}:${FEATURE.BATTERY}`,
     },
   ];
@@ -275,28 +331,36 @@ async function robotContent(service, { settings = {}, language }) {
   const runs = await service.getRuns(view.serial);
   const [last] = runs;
   if (last?.hasMap && (settings.map ?? 'last_run') === 'last_run') {
-    components.push({
-      type: 'image',
-      key: service.imageKeyOf(view.serial, last),
-      alt: WIDGET_TEXT.map,
-      fit: 'contain',
-    });
+    // Only a map already rendered is declared: a map Vacuula cannot serve
+    // leaves no empty frame, and its reason is logged.
+    const key = await service.prepareImage(view.serial, last, MAP_WAIT_MS);
+    if (key) {
+      components.push({ type: 'image', key, alt: WIDGET_TEXT.map, fit: 'contain' });
+    }
   }
 
   const { value, color } = describeState(view.snapshot, view.offline);
   const navigationText = view.gen4 ? CHOICE_TEXT.gen4Navigation : CHOICE_TEXT.navigation;
   const items = [
     { label: L(WIDGET_TEXT.state), value: L(value), icon: 'activity', color },
+    // One row per setting: a bare "Normal · Normale" says too little.
+    ...(view.gen4
+      ? []
+      : [
+          {
+            label: L(WIDGET_TEXT.category),
+            value:
+              choice.category === 'spot'
+                ? spotLabel(choice.spotLength, choice.spotWidth, language)
+                : L(CHOICE_TEXT.category.house),
+            icon: choice.category === 'spot' ? 'target' : 'home',
+          },
+        ]),
+    { label: L(WIDGET_TEXT.mode), value: L(CHOICE_TEXT.mode[choice.mode]), icon: 'zap' },
     {
-      label: L(WIDGET_TEXT.settings),
-      value: [
-        view.gen4 ? null : L(CHOICE_TEXT.category[choice.category]),
-        L(CHOICE_TEXT.mode[choice.mode]),
-        L(navigationText[choice.navigation] ?? navigationText.normal),
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      icon: 'sliders',
+      label: L(WIDGET_TEXT.navigation),
+      value: L(navigationText[choice.navigation] ?? navigationText.normal),
+      icon: 'navigation',
     },
   ];
   if (last) {
@@ -316,7 +380,7 @@ async function robotContent(service, { settings = {}, language }) {
     });
   }
   components.push({ type: 'status', items });
-  components.push(...robotButtons(view, choice));
+  components.push(...robotButtons(view, choice, settings));
   return {
     // index.js nudges the widget on every state change: the TTL is a safety net.
     ttl_seconds: 120,
@@ -337,7 +401,8 @@ async function robotAction(service, { actionKey, settings, values }) {
         throw new Error(WIDGET_TEXT.needsNewerGladys.en);
       }
       await service.start(device, {
-        category: values.category,
+        // `category` came from the form of 1.4.0, still open on a dashboard.
+        ...(parseZone(values.zone) ?? parseZone(values.category) ?? {}),
         mode: values.mode,
         navigation: values.navigation,
       });
@@ -566,7 +631,12 @@ async function historyContent(service, { settings = {}, language }) {
       components: [heading(view, L), { type: 'text', text: L(WIDGET_TEXT.noHistory) }],
     };
   }
-  const items = runs.map((run) => {
+  // Maps rendered in parallel, within the wait: a missing one only loses
+  // its thumbnail.
+  const images = await Promise.all(
+    runs.map((run) => (run.hasMap ? service.prepareImage(view.serial, run, MAP_WAIT_MS) : null)),
+  );
+  const items = runs.map((run, index) => {
     const status =
       RUN_STATUS_TEXT[run.status] ?? (run.status === 'complete' ? RUN_STATUS_TEXT.done : null);
     const settingsText =
@@ -577,7 +647,7 @@ async function historyContent(service, { settings = {}, language }) {
       title: fit(formatRunSummary(run, language) || L(WIDGET_TEXT.history), 60),
       ...(settingsText ? { subtitle: fit(settingsText, 60) } : {}),
       ...(run.startedAt ? { date: run.startedAt } : {}),
-      ...(run.hasMap ? { image: service.imageKeyOf(view.serial, run) } : {}),
+      ...(images[index] ? { image: images[index] } : {}),
       ...(status
         ? { badge: { text: L(status), color: RUN_BADGE[run.status] ?? WIDGET_COLORS.NEUTRAL } }
         : {}),
@@ -606,6 +676,7 @@ async function quickCleanContent(service, { settings = {}, language }) {
     return message(WIDGET_TEXT.noRobot, L);
   }
   const components = [heading(view, L)];
+  const [spotLength, spotWidth] = settingsSpot(settings);
   QUICK_BUTTONS.forEach((button, index) => {
     const preset = QUICK_PRESETS[settings[button]] ? settings[button] : QUICK_DEFAULTS[button];
     if (settings[button] === 'none') {
@@ -613,7 +684,12 @@ async function quickCleanContent(service, { settings = {}, language }) {
     }
     components.push({
       type: 'button',
-      label: QUICK_TEXT[preset],
+      label: preset.startsWith('spot')
+        ? perLanguage((language) => {
+            const spot = spotLabel(spotLength, spotWidth, language);
+            return preset === 'spot_eco' ? `${spot} · ${CHOICE_TEXT.mode.eco[language]}` : spot;
+          })
+        : QUICK_TEXT[preset],
       icon: preset.startsWith('spot') ? 'target' : 'home',
       style: index === 0 ? 'primary' : 'secondary',
       action: { key: `quick_${index + 1}`, params: { preset } },
@@ -627,7 +703,8 @@ async function quickCleanAction(service, { params, settings }) {
   if (!options) {
     throw new Error(`Unknown preset ${params.preset}`);
   }
-  await service.start(settings.vacuum, options);
+  const [spotLength, spotWidth] = settingsSpot(settings);
+  await service.start(settings.vacuum, { ...options, spotLength, spotWidth });
   return MESSAGE.started;
 }
 

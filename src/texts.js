@@ -10,6 +10,7 @@ export const ROBOT_STATE_TEXT = {
   },
   paused: { en: 'Paused', fr: 'En pause', de: 'Pausiert', es: 'En pausa' },
   docked: { en: 'Docked', fr: 'Sur la base', de: 'In der Station', es: 'En la base' },
+  charging: { en: 'Charging', fr: 'En charge', de: 'Lädt', es: 'Cargando' },
   idle: { en: 'Idle', fr: 'Au repos', de: 'Bereit', es: 'En reposo' },
   error: { en: 'Error', fr: 'Erreur', de: 'Fehler', es: 'Error' },
   offline: { en: 'Offline', fr: 'Hors ligne', de: 'Offline', es: 'Sin conexión' },
@@ -96,7 +97,7 @@ export const WIDGET_TEXT = {
   stop: t('Stop', 'Stop', 'Stopp', 'Detener'),
   dock: t('Dock', 'Base', 'Station', 'Base'),
   locate: t('Locate', 'Localiser', 'Orten', 'Localizar'),
-  category: t('Cleaning', 'Nettoyage', 'Reinigung', 'Limpieza'),
+  category: t('Area', 'Zone', 'Bereich', 'Zona'),
   mode: t('Power', 'Puissance', 'Leistung', 'Potencia'),
   navigation: t('Navigation', 'Navigation', 'Navigation', 'Navegación'),
   // Maintenance
@@ -153,7 +154,7 @@ export const WIDGET_TEXT = {
 export const CHOICE_TEXT = {
   category: {
     house: t('Whole house', 'Toute la maison', 'Ganzes Haus', 'Toda la casa'),
-    spot: t('Spot (2 × 2 m)', 'Localisé (2 × 2 m)', 'Punkt (2 × 2 m)', 'Puntual (2 × 2 m)'),
+    spot: t('Spot', 'Ciblé', 'Punkt', 'Puntual'),
   },
   mode: {
     eco: t('Eco', 'Éco', 'Eco', 'Eco'),
@@ -194,8 +195,8 @@ export const QUICK_TEXT = {
     'Casa · cuidadosa',
   ),
   house_deep: t('House · deep', 'Maison · profond', 'Haus · gründlich', 'Casa · profunda'),
-  spot_eco: t('Spot · eco', 'Localisé · éco', 'Punkt · Eco', 'Puntual · eco'),
-  spot_turbo: t('Spot', 'Localisé', 'Punkt', 'Puntual'),
+  spot_eco: t('Spot · eco', 'Ciblé · éco', 'Punkt · Eco', 'Puntual · eco'),
+  spot_turbo: t('Spot', 'Ciblé', 'Punkt', 'Puntual'),
 };
 
 /** "18 min · 18.8 m² · 14 %" in the language of the dashboard. */
@@ -263,4 +264,11 @@ export const LANGUAGES = ['en', 'fr', 'de', 'es'];
 /** Build a multi-language text from `(language) => string`. */
 export function perLanguage(build) {
   return Object.fromEntries(LANGUAGES.map((language) => [language, build(language)]));
+}
+
+/** "Ciblé 2 × 1,5 m": a spot and its size (length × width, centimetres in). */
+export function spotLabel(lengthCm, widthCm, language) {
+  const metres = (cm) => formatNumber(cm / 100, language);
+  const spot = CHOICE_TEXT.category.spot[language] ?? CHOICE_TEXT.category.spot.en;
+  return `${spot} ${metres(lengthCm)} × ${metres(widthCm)} m`;
 }

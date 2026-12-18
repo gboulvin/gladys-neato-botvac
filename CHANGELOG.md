@@ -10,6 +10,20 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Added
+
+- Spot cleaning of the size you choose (1 to 4 m per side, like the Vacuula web page): sizes from 1 × 1 m to 4 × 4 m in the "Clean…" form, a size of your own in the settings of the _Neato robot_ and _Neato quick clean_ widgets, and length and width fields in the _Start cleaning_ scene action.
+- The _Neato robot_ widget shows when the robot is charging.
+
+### Changed
+
+- The _Neato robot_ widget shows the area, power and navigation on one row each, instead of one line without labels.
+- "Localisé" is now "Ciblé" in French, as in Vacuula.
+
+### Fixed
+
+- A cleaning map Vacuula cannot serve no longer leaves an empty frame in the widgets: only rendered maps are shown, and the reason of a missing one is written to the integration log.
+
 ## [1.4.0] - 2026-12-16
 
 ### Added

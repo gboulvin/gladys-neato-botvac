@@ -211,15 +211,15 @@ test('the "Clean…" form starts with its values, and they become the defaults',
   neato.calls.length = 0;
   await act(service, ROBOT_WIDGET, WIDGET_ACTIONS.CLEAN, {
     settings: { vacuum: gen3 },
-    values: { category: 'spot', mode: 'eco', navigation: 'deep' },
+    values: { zone: 'spot_300x150', mode: 'eco', navigation: 'deep' },
   });
   const start = neato.calls.find((c) => c.cmd === 'startCleaning');
   assert.deepEqual(start.params, {
     category: 3,
     mode: 1,
     navigationMode: 3,
-    spotWidth: 200,
-    spotHeight: 200,
+    spotWidth: 150,
+    spotHeight: 300,
   });
   neato.state = { result: 'ok', state: 1, action: 0, details: {} };
   await service.refresh(GEN3_SERIAL);
@@ -227,12 +227,76 @@ test('the "Clean…" form starts with its values, and they become the defaults',
   const form = buttons(content).find((b) => b.action.key === 'clean').action.fields;
   assert.deepEqual(
     form.map((f) => f.default),
-    ['spot', 'eco', 'deep'],
+    ['spot_300x150', 'eco', 'deep'],
+  );
+  // The size last used is offered next to the presets.
+  const zone = form.find((f) => f.key === 'zone');
+  assert.ok(
+    zone.options.some((o) => o.value === 'spot_300x150' && o.label.fr === 'Ciblé 3 × 1,5 m'),
+  );
+  // One status row per setting.
+  const rows = content.components.find((c) => c.type === 'status').items;
+  assert.deepEqual(
+    rows.slice(1, 4).map((row) => [row.label, row.value]),
+    [
+      ['Zone', 'Ciblé 3 × 1,5 m'],
+      ['Puissance', 'Éco'],
+      ['Navigation', 'Profonde'],
+    ],
   );
   // An older core relays the tap without the form: refused.
   await assert.rejects(
     act(service, ROBOT_WIDGET, WIDGET_ACTIONS.CLEAN, { settings: { vacuum: gen3 } }),
   );
+});
+
+test('the form of 1.4.0, still open on a dashboard, still works', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  await act(service, ROBOT_WIDGET, WIDGET_ACTIONS.CLEAN, {
+    settings: { vacuum: gen3 },
+    values: { category: 'house', mode: 'turbo', navigation: 'normal' },
+  });
+  assert.equal(neato.calls.find((c) => c.cmd === 'startCleaning').params.category, 2);
+});
+
+test('the spot size of the widget settings is offered, and kept within 1 to 4 m', async () => {
+  const { service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  const content = await get(service, ROBOT_WIDGET, {
+    vacuum: gen3,
+    spot_length: 250,
+    spot_width: 900,
+  });
+  const zone = buttons(content)
+    .find((b) => b.action.key === 'clean')
+    .action.fields.find((f) => f.key === 'zone');
+  assert.ok(zone.options.some((o) => o.value === 'spot_250x400'));
+});
+
+test('a charging robot says so', async () => {
+  const { neato, service, gen3 } = await setup();
+  neato.state = {
+    result: 'ok',
+    state: 1,
+    action: 0,
+    details: { charge: 39, isCharging: true, isDocked: true },
+  };
+  await service.refresh(GEN3_SERIAL);
+  const content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
+  assert.equal(content.components[0].text, 'Rosie · En charge');
+  assert.equal(content.components.find((c) => c.type === 'value').icon, 'battery-charging');
+});
+
+test('a map Vacuula cannot serve leaves no empty frame', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  neato.path = null; // runmap.json missing: Vacuula answers 404
+  neato.floor = null;
+  const robot = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
+  assert.ok(!robot.components.some((c) => c.type === 'image'));
+  const history = await get(service, HISTORY_WIDGET, { vacuum: gen3 });
+  assert.ok(history.components.find((c) => c.type === 'card-list').items.every((i) => !i.image));
 });
 
 test('stop and locate reach the robot', async () => {
@@ -324,6 +388,20 @@ test('the quick clean buttons start their presets', async () => {
   });
 });
 
+test('the quick clean spot uses the size of the widget settings', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  const settings = { vacuum: gen3, spot_length: 150, spot_width: 100 };
+  const content = await get(service, QUICK_CLEAN_WIDGET, settings);
+  const spot = buttons(content).find((b) => b.action.params.preset === 'spot_turbo');
+  assert.equal(spot.label.fr, 'Ciblé 1,5 × 1 m');
+  neato.calls.length = 0;
+  await act(service, QUICK_CLEAN_WIDGET, spot.action.key, { params: spot.action.params, settings });
+  const start = neato.calls.find((c) => c.cmd === 'startCleaning').params;
+  assert.equal(start.spotHeight, 150);
+  assert.equal(start.spotWidth, 100);
+});
+
 test('the quick clean defaults match the manifest', () => {
   const widget = manifest.widgets.find((w) => w.key === QUICK_CLEAN_WIDGET);
   for (const setting of widget.settings.filter((s) => s.key.startsWith('button_'))) {
@@ -332,6 +410,20 @@ test('the quick clean defaults match the manifest', () => {
 });
 
 // --- Scene actions ---------------------------------------------------------
+
+test('the start_cleaning scene action takes the spot size', async () => {
+  const { neato, service, gen3 } = await setup();
+  await service.refresh(GEN3_SERIAL);
+  neato.calls.length = 0;
+  await SCENE_ACTIONS.start_cleaning({
+    fields: { device: gen3, category: 'spot', spot_length: 400, spot_width: 120 },
+    service,
+  });
+  const start = neato.calls.find((c) => c.cmd === 'startCleaning').params;
+  assert.equal(start.category, 3);
+  assert.equal(start.spotHeight, 400);
+  assert.equal(start.spotWidth, 120);
+});
 
 test('the start_cleaning scene action passes navigation and area', async () => {
   const { neato, service, gen3 } = await setup();
