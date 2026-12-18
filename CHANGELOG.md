@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-18
+
 ### Added
 
 - Spot cleaning of the size you choose (1 to 4 m per side, like the Vacuula web page): sizes from 1 × 1 m to 4 × 4 m in the "Clean…" form, a size of your own in the settings of the _Neato robot_ and _Neato quick clean_ widgets, and length and width fields in the _Start cleaning_ scene action.
@@ -69,7 +71,8 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.1.0...v1.2.0
