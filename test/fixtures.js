@@ -180,7 +180,7 @@ export function createFakeVacuula() {
       const run = fake.runs.find((row) => String(row.id) === id);
       if (!run) return reply(404, { error: 'Not Found' });
       if (kind === 'maps') return fake.floor ? reply(200, fake.floor) : reply(404, {});
-      return reply(200, fake.path);
+      return fake.path ? reply(200, fake.path) : reply(404, { error: 'Map not found' });
     }
     return reply(404, { error: 'Not Found' });
   };

@@ -81,17 +81,32 @@ export const CLEANING_CATEGORIES = ['house', 'spot'];
 const GEN3_MODES = { eco: 1, turbo: 2 };
 const GEN3_NAVIGATION = { normal: 1, extra_care: 2, deep: 3 };
 const GEN3_CATEGORY = { house: 2, spot: 3 };
-// A spot cleaning covers this square, in centimetres (the Neato app default).
-const SPOT_SIZE_CM = 200;
+// A spot cleaning covers a rectangle, in centimetres: 100 to 400 per side, as
+// the Vacuula web page offers, 2 × 2 m by default (the Neato app default).
+export const SPOT_MIN_CM = 100;
+export const SPOT_MAX_CM = 400;
+export const SPOT_DEFAULT_CM = 200;
+
+/** A spot side in centimetres, rounded and kept within the robot range. */
+export function spotSide(value) {
+  const cm = Math.round(Number(value));
+  if (!Number.isFinite(cm)) {
+    return SPOT_DEFAULT_CM;
+  }
+  return Math.min(SPOT_MAX_CM, Math.max(SPOT_MIN_CM, cm));
+}
 // Gen4 robots only know a normal and a gentle navigation.
 const GEN4_NAVIGATION = { normal: 'normal', extra_care: 'gentle', deep: 'normal' };
 
 /** Cleaning options, completed with the defaults and checked. */
-export function cleaningOptions({ mode, navigation, category } = {}) {
+export function cleaningOptions({ mode, navigation, category, spotLength, spotWidth } = {}) {
   return {
     mode: CLEANING_MODES.includes(mode) ? mode : 'turbo',
     navigation: NAVIGATION_MODES.includes(navigation) ? navigation : 'normal',
     category: CLEANING_CATEGORIES.includes(category) ? category : 'house',
+    // Length runs along the robot's heading when it starts (`spotHeight`).
+    spotLength: spotSide(spotLength ?? SPOT_DEFAULT_CM),
+    spotWidth: spotSide(spotWidth ?? SPOT_DEFAULT_CM),
   };
 }
 
@@ -296,7 +311,7 @@ export class VacuulaClient {
 
   /** Start a cleaning, see cleaningOptions() for the options. */
   startCleaning(serial, options) {
-    const { mode, navigation, category } = cleaningOptions(options);
+    const { mode, navigation, category, spotLength, spotWidth } = cleaningOptions(options);
     if (this.isGen4(serial)) {
       // No spot cleaning on the D8 to D10 through Vacuula: a whole run.
       return this.send(serial, {
@@ -310,8 +325,8 @@ export class VacuulaClient {
       navigationMode: GEN3_NAVIGATION[navigation],
     };
     if (category === 'spot') {
-      params.spotWidth = SPOT_SIZE_CM;
-      params.spotHeight = SPOT_SIZE_CM;
+      params.spotWidth = spotWidth;
+      params.spotHeight = spotLength;
     }
     return this.send(serial, { cmd: 'startCleaning', params });
   }

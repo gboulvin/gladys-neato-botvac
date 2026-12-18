@@ -16,7 +16,11 @@
 // -----------------------------------------------------------------------------
 
 import { createHash } from 'node:crypto';
-import { createLogger, DEVICE_POLL_FREQUENCIES } from '@gladysassistant/integration-sdk';
+import {
+  createLogger,
+  DEVICE_POLL_FREQUENCIES,
+  validateWidgetImage,
+} from '@gladysassistant/integration-sdk';
 import { RobotOfflineError, cleaningOptions } from '../vacuula.js';
 import { renderRunMap } from '../map.js';
 import { RobotStore, estimateMaintenance } from '../maintenance.js';
@@ -39,6 +43,8 @@ const HISTORY_TTL_MS = 5 * 60 * 1000;
 // Rendered map images kept in memory (the core caches them one hour too).
 const IMAGE_CACHE_SIZE = 20;
 const IMAGE_KEYS_KEPT = 200;
+// A map Vacuula could not serve is asked again after this.
+const IMAGE_RETRY_MS = 10 * 60 * 1000;
 export const SCENE_TRIGGER_KEYS = Object.values(SCENE_TRIGGER);
 
 const STATE_HEARTBEAT_MS = 30 * 60 * 1000;
@@ -67,6 +73,8 @@ export class RobotService {
     // image key -> { serial, runId }, and key -> rendered base64
     this.imageKeys = new Map();
     this.images = new Map();
+    // image key -> when rendering it last failed
+    this.imageFailures = new Map();
     // serial -> last parsed state (undefined while never read)
     this.snapshots = new Map();
     this.offline = new Set();
@@ -335,6 +343,42 @@ export class RobotService {
     return key;
   }
 
+  /**
+   * Render the map of a run before a widget declares it: resolves its image
+   * key, or null when the map could not be rendered within `waitMs`. A slow
+   * render goes on and lands in the cache for the next refresh; a failed one
+   * is logged with its reason and not retried for a while.
+   */
+  async prepareImage(serial, run, waitMs) {
+    const key = this.imageKeyOf(serial, run);
+    if (this.images.has(key)) {
+      return key;
+    }
+    const failedAt = this.imageFailures.get(key);
+    if (failedAt !== undefined && Date.now() - failedAt < IMAGE_RETRY_MS) {
+      return null;
+    }
+    const render = this.renderImage(key).then(
+      () => key,
+      () => {
+        this.imageFailures.set(key, Date.now());
+        while (this.imageFailures.size > IMAGE_KEYS_KEPT) {
+          this.imageFailures.delete(this.imageFailures.keys().next().value);
+        }
+        return null;
+      },
+    );
+    let timer;
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), waitMs);
+    });
+    try {
+      return await Promise.race([render, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /** `onWidgetGetImage`: the base64 PNG of a run map. */
   async renderImage(key) {
     if (this.images.has(key)) {
@@ -344,8 +388,20 @@ export class RobotService {
     if (!source) {
       throw new Error(`Unknown image ${key}`);
     }
-    const png = renderRunMap(await this.client.getRunMaps(source.serial, source.runId));
-    const base64 = png.toString('base64');
+    let base64;
+    try {
+      base64 = renderRunMap(await this.client.getRunMaps(source.serial, source.runId)).toString(
+        'base64',
+      );
+      // The core refuses an image silently: say why here, in our logs.
+      const issues = validateWidgetImage(base64);
+      if (issues.length > 0) {
+        throw new Error(issues.join('; '));
+      }
+    } catch (err) {
+      logger.warn(`Map of run ${source.runId} of ${source.serial} unavailable: ${err.message}`);
+      throw err;
+    }
     this.images.set(key, base64);
     while (this.images.size > IMAGE_CACHE_SIZE) {
       this.images.delete(this.images.keys().next().value);

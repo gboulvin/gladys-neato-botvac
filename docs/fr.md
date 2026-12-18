@@ -34,20 +34,21 @@ Les cartes, zones, plannings et l'historique des nettoyages se gèrent dans la p
 
 **Déclencheurs** : _Nettoyage terminé_ et _Erreur du robot_ (coincé, bac plein...), avec un filtre par robot et les variables `robot` et `error` ; _Entretien à faire_ (D3 à D7), quand l'estimation du bac, du filtre ou de la brosse atteint son intervalle, avec un filtre par robot et par élément et les variables `robot` et `part`. Il n'est envoyé qu'une fois, jusqu'à ce que l'entretien soit signalé fait.
 
-**Actions** : _Démarrer le nettoyage_ (puissance éco ou normale, navigation normale, attentionnée ou profonde, toute la maison ou localisé 2 × 2 m ; reprend un nettoyage en pause), _Mettre en pause_, _Arrêter le nettoyage_, _Retour à la base_ et _Localiser le robot_ (il émet un son).
+**Actions** : _Démarrer le nettoyage_ (puissance éco ou normale, navigation normale, attentionnée ou profonde, toute la maison ou zone ciblée de 1 à 4 m de côté, longueur et largeur au choix ; reprend un nettoyage en pause), _Mettre en pause_, _Arrêter le nettoyage_, _Retour à la base_ et _Localiser le robot_ (il émet un son).
 
 **Widgets** : quatre au choix, chacun pour le robot choisi dans ses réglages.
 
-- _Robot Neato_ : état, batterie, carte du dernier nettoyage (réglage « Carte » : dernier nettoyage ou pas de carte), réglages en cours, résumé du dernier nettoyage (durée · surface · batterie), alerte, et quatre boutons qui suivent l'état : _Démarrer_, _Nettoyer…_ (formulaire zone, puissance, navigation ; vos choix deviennent ceux de _Démarrer_), _Base_, _Localiser_ au repos ; _Pause_ ou _Reprendre_, _Stop_, _Base_, _Localiser_ en nettoyage.
+- _Robot Neato_ : état, batterie, carte du dernier nettoyage (réglage « Carte » : dernier nettoyage ou pas de carte), réglages en cours (zone, puissance, navigation, une ligne chacun), « En charge » quand le robot recharge, résumé du dernier nettoyage (durée · surface · batterie), alerte, et quatre boutons qui suivent l'état : _Démarrer_, _Nettoyer…_ (formulaire zone, puissance, navigation ; la zone propose toute la maison et des zones ciblées de 1 × 1 m à 4 × 4 m, plus la taille réglée dans le widget ; vos choix deviennent ceux de _Démarrer_), _Base_, _Localiser_ au repos ; _Pause_ ou _Reprendre_, _Stop_, _Base_, _Localiser_ en nettoyage.
 - _Entretien Neato_ (D3 à D7) : jauges du bac, du filtre et de la brosse, en temps restant **estimé** : le robot ne donne que ses intervalles de rappel, l'intégration compte les minutes de nettoyage depuis le dernier vidage du bac et le temps écoulé depuis le dernier changement du filtre et de la brosse. Le compte démarre à l'installation : signalez chaque entretien avec _Entretien fait…_. Le widget montre aussi le modèle, le firmware, les cycles de batterie et la date de fabrication, et permet de couper les sons du robot et de changer les intervalles (_Intervalles…_).
 - _Nettoyages Neato_ (D3 à D7) : les 8 derniers nettoyages enregistrés par Vacuula, avec leur carte, leur état et leur détail (batterie, pauses, erreur...).
-- _Nettoyage express Neato_ : quatre boutons dont vous choisissez le nettoyage dans les réglages (maison normal, éco, attentionné ou profond, localisé), pour une tablette murale.
+- _Nettoyage express Neato_ : quatre boutons dont vous choisissez le nettoyage dans les réglages (maison normal, éco, attentionné ou profond, ciblé à la taille réglée dans le widget), pour une tablette murale.
 
 Les Botvac D8 à D10 ont un support partiel : commandes, état, batterie et widgets _Robot_ et _Nettoyage express_, sans carte ni historique ni entretien.
 
 ## Dépannage
 
 - **« Serveur Vacuula injoignable »** : vérifiez l'adresse et le port, que le serveur tourne, et que la machine de Gladys peut le joindre (`curl http://<adresse>:8050/api/robots`).
+- **Pas de carte** : le widget n'affiche que les cartes que Vacuula sait servir. Si elle manque, le journal de l'intégration en donne la raison (« Map of run ... unavailable »).
 - **Robot « Hors ligne »** : il est éteint, hors Wi-Fi ou déconnecté de Vacuula. Vérifiez-le dans la page web de Vacuula ; un redémarrage du robot suffit souvent.
 
 ## Aide

@@ -24,6 +24,8 @@ export const SCENE_ACTIONS = {
         mode: fields.mode,
         navigation: fields.navigation,
         category: fields.category,
+        spotLength: fields.spot_length,
+        spotWidth: fields.spot_width,
       }),
     );
     return { done: true };
