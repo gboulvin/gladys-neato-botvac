@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-18
+
 ### Fixed
 
 - The cleaning maps show at last: run ids are dates (`2026-12-16T19:25:18Z`) and their colons were escaped in the Vacuula addresses, which Vacuula does not decode (HTTP 404).
@@ -80,7 +82,8 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.2.0...v1.3.0
