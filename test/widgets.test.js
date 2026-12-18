@@ -31,7 +31,9 @@ async function setup({ now } = {}) {
   const gladys = createFakeGladys();
   const dir = await mkdtemp(join(tmpdir(), 'neato-store-'));
   const store = new RobotStore(join(dir, 'store.json'), now ? { now } : undefined);
-  const service = new RobotService(gladys, new VacuulaClient({ fetchImpl: neato.fetch }), store);
+  const service = new RobotService(gladys, new VacuulaClient({ fetchImpl: neato.fetch }), store, {
+    dockDelayMs: 0,
+  });
   service.setServer('192.168.1.20:8050');
   const devices = await service.discover();
   return {
@@ -56,7 +58,7 @@ const keysOf = (content) => buttons(content).map((b) => b.action.key);
 test('parseRun flattens a Gen3 history row', () => {
   const neato = createFakeVacuula();
   const run = parseRun(neato.runs[0]);
-  assert.equal(run.id, '41');
+  assert.equal(run.id, '2026-12-14T09:00:00Z');
   assert.equal(run.hasMap, true);
   assert.equal(run.durationSeconds, 18 * 60);
   assert.equal(run.area, 18.8);
@@ -187,8 +189,9 @@ test('every widget content is rendered as sent, in every state', async () => {
 test('the robot widget follows the state of the robot', async () => {
   const { neato, service, gen3 } = await setup();
   await service.refresh(GEN3_SERIAL);
+  // On its dock: no "Base" button.
   let content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
-  assert.deepEqual(keysOf(content), ['start', 'clean', 'dock', 'locate']);
+  assert.deepEqual(keysOf(content), ['start', 'clean', 'locate']);
   assert.ok(content.components.some((c) => c.type === 'image'));
   const status = content.components.find((c) => c.type === 'status');
   assert.ok(status.items.some((item) => item.value === '18 min · 18,8 m² · 14 %'));
@@ -203,6 +206,36 @@ test('the robot widget follows the state of the robot', async () => {
   content = await get(service, ROBOT_WIDGET, { vacuum: gen3, map: 'none' });
   assert.deepEqual(keysOf(content), ['start', 'stop', 'dock', 'locate']);
   assert.ok(!content.components.some((c) => c.type === 'image'));
+});
+
+test('a robot idle away from its dock gets no "Base" button, and says why', async () => {
+  const { neato, service, gen3 } = await setup();
+  // What a D5 reports after a cleaning stopped away from its dock.
+  neato.state = {
+    result: 'ok',
+    state: 1,
+    action: 0,
+    details: { charge: 35, isDocked: false },
+    availableCommands: { start: true, pause: false, goToBase: false },
+  };
+  await service.refresh(GEN3_SERIAL);
+  const content = await get(service, ROBOT_WIDGET, { vacuum: gen3 });
+  assert.deepEqual(keysOf(content), ['start', 'clean', 'locate']);
+  neato.calls.length = 0;
+  await assert.rejects(
+    act(service, ROBOT_WIDGET, WIDGET_ACTIONS.DOCK, { settings: { vacuum: gen3 } }),
+    /only returns to its dock/,
+  );
+  assert.ok(!neato.calls.some((c) => c.cmd === 'sendToBase'));
+});
+
+test('run ids keep their colons in the Vacuula paths', async () => {
+  const { neato, service } = await setup();
+  const [run] = await service.getRuns(GEN3_SERIAL);
+  await service.renderImage(service.imageKeyOf(GEN3_SERIAL, run));
+  const paths = neato.requests.map((r) => new URL(r.url).pathname);
+  assert.ok(paths.includes(`/api/robot/${GEN3_SERIAL}/run/2026-12-14T09:00:00Z`));
+  assert.ok(paths.includes(`/api/robot/${GEN3_SERIAL}/maps/2026-12-14T09:00:00Z`));
 });
 
 test('the "Clean…" form starts with its values, and they become the defaults', async () => {

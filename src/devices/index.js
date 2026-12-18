@@ -47,6 +47,10 @@ const IMAGE_KEYS_KEPT = 200;
 const IMAGE_RETRY_MS = 10 * 60 * 1000;
 export const SCENE_TRIGGER_KEYS = Object.values(SCENE_TRIGGER);
 
+// Between the pause and "return to base", the robot needs a moment before it
+// accepts the second command: the Vacuula page waits this long too.
+const DOCK_DELAY_MS = 3500;
+
 const STATE_HEARTBEAT_MS = 30 * 60 * 1000;
 
 // "ui_error_dust_bin_full" -> "dust bin full": the raw code, readable.
@@ -61,8 +65,9 @@ export function humanizeCode(code) {
 const POLL_TOLERANCE_MS = DEVICE_POLL_FREQUENCIES.EVERY_MINUTES / 2;
 
 export class RobotService {
-  constructor(gladys, client, store = new RobotStore()) {
+  constructor(gladys, client, store = new RobotStore(), { dockDelayMs = DOCK_DELAY_MS } = {}) {
     this.gladys = gladys;
+    this.dockDelayMs = dockDelayMs;
     this.client = client;
     this.store = store;
     this.robots = [];
@@ -419,8 +424,18 @@ export class RobotService {
     const serial = this.requireSerial(externalId);
     // A cleaning robot only accepts "return to base" once paused.
     const state = this.snapshots.get(serial) ?? (await this.refresh(serial));
+    // Already there: nothing to do (a scene may send it whatever the state).
+    if (state?.docked) {
+      return;
+    }
+    if (state?.canDock === false) {
+      throw new Error(
+        'The robot only returns to its dock during or after a cleaning (paused), not when it stands idle away from it.',
+      );
+    }
     if (state?.cleaning) {
       await this.client.pauseCleaning(serial);
+      await new Promise((resolve) => setTimeout(resolve, this.dockDelayMs));
     }
     await this.client.sendToBase(serial);
     await this.refresh(serial);

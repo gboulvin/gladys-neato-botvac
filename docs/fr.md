@@ -48,6 +48,8 @@ Les Botvac D8 à D10 ont un support partiel : commandes, état, batterie et widg
 ## Dépannage
 
 - **« Serveur Vacuula injoignable »** : vérifiez l'adresse et le port, que le serveur tourne, et que la machine de Gladys peut le joindre (`curl http://<adresse>:8050/api/robots`).
+- **Pas de bouton « Base »** : un Botvac D3 à D7 ne rentre à sa base que pendant un nettoyage ou en pause, pas quand il est arrêté ailleurs (limite du robot, la page de Vacuula fait de même). Le bouton n'apparaît que lorsque le robot l'accepte.
+- **Le bac à poussière ne bouge pas** : il compte les minutes de nettoyage faites depuis l'installation (ou depuis le dernier « Entretien fait… »). Les nettoyages plus anciens ne comptent pas ; la jauge descend au prochain nettoyage.
 - **Pas de carte** : le widget n'affiche que les cartes que Vacuula sait servir. Si elle manque, le journal de l'intégration en donne la raison (« Map of run ... unavailable »).
 - **Robot « Hors ligne »** : il est éteint, hors Wi-Fi ou déconnecté de Vacuula. Vérifiez-le dans la page web de Vacuula ; un redémarrage du robot suffit souvent.
 

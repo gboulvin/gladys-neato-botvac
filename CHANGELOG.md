@@ -10,6 +10,15 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The cleaning maps show at last: run ids are dates (`2026-12-16T19:25:18Z`) and their colons were escaped in the Vacuula addresses, which Vacuula does not decode (HTTP 404).
+- "Return to dock" waits for the pause to settle before sending the robot home, as the Vacuula page does, and does nothing on a robot already docked.
+
+### Changed
+
+- The _Neato robot_ widget only offers "Dock" when the robot accepts it: a D3 to D7 standing idle away from its dock refuses it (`command_rejected`), and the command now says why.
+
 ## [1.5.0] - 2026-12-18
 
 ### Added

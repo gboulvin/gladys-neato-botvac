@@ -20,7 +20,7 @@ async function setup() {
   const neato = createFakeVacuula();
   const gladys = createFakeGladys();
   const client = new VacuulaClient({ fetchImpl: neato.fetch });
-  const service = new RobotService(gladys, client);
+  const service = new RobotService(gladys, client, undefined, { dockDelayMs: 0 });
   service.setServer('192.168.1.20:8050');
   const devices = await service.discover();
   return { neato, gladys, service, devices, id: devices[0].external_id };
@@ -120,6 +120,15 @@ test('scene actions run the commands and return declared outputs', async () => {
   await SCENE_ACTIONS.start_cleaning({ fields: { device: id, mode: 'bogus' }, service });
   assert.equal(neato.calls.findLast((c) => c.cmd === 'startCleaning').params.mode, 2);
   await SCENE_ACTIONS.pause_cleaning({ fields: { device: id }, service });
+  // Paused away from the dock: the robot accepts "return to base".
+  neato.state = {
+    result: 'ok',
+    state: 3,
+    action: 1,
+    details: { charge: 50 },
+    availableCommands: { resume: true, goToBase: true },
+  };
+  await service.refresh(GEN3_SERIAL);
   await SCENE_ACTIONS.return_to_dock({ fields: { device: id }, service });
   assert.ok(['pauseCleaning', 'sendToBase'].every((cmd) => neato.calls.some((c) => c.cmd === cmd)));
   for (const key of keysOf(manifest.scene_actions)) {
@@ -139,6 +148,15 @@ test('the widget content is valid, live and its buttons work', async () => {
   for (const tile of content.components.filter((c) => c.device_feature)) {
     assert.ok(featureIds.includes(tile.device_feature));
   }
+  // Paused away from the dock: the robot accepts "return to base".
+  neato.state = {
+    result: 'ok',
+    state: 3,
+    action: 1,
+    details: { charge: 50 },
+    availableCommands: { resume: true, goToBase: true },
+  };
+  await service.refresh(GEN3_SERIAL);
   const toast = await widget.action(gladys, {
     actionKey: 'dock',
     settings: { vacuum: id },

@@ -48,6 +48,8 @@ Die Botvac D8 bis D10 werden teilweise unterstützt: Befehle, Status, Akku und d
 ## Fehlerbehebung
 
 - **„Vacuula-Server nicht erreichbar“**: Prüfen Sie Adresse und Port, dass der Server läuft und dass der Gladys-Rechner ihn erreicht (`curl http://<Adresse>:8050/api/robots`).
+- **Keine Taste „Station“**: Ein Botvac D3 bis D7 fährt nur während einer Reinigung oder pausiert zur Station, nicht wenn er anderswo steht (Grenze des Roboters, die Vacuula-Seite macht es genauso). Die Taste erscheint nur, wenn der Roboter sie annimmt.
+- **Der Staubbehälter ändert sich nicht**: Er zählt die Reinigungsminuten seit der Installation (oder seit dem letzten „Wartung erledigt…“). Ältere Reinigungen zählen nicht; die Anzeige sinkt mit der nächsten Reinigung.
 - **Keine Karte**: Das Widget zeigt nur Karten, die Vacuula liefern kann. Fehlt eine, nennt das Protokoll der Integration den Grund („Map of run ... unavailable“).
 - **Roboter „Offline“**: Er ist ausgeschaltet, nicht im WLAN oder nicht mit Vacuula verbunden. Prüfen Sie ihn in der Vacuula-Weboberfläche; ein Neustart des Roboters hilft oft.
 
