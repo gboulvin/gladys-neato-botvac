@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-18
+
 ### Changed
 
 - The _Neato robot_ widget shows the state in a colored tile named after the robot, next to the battery, instead of a status row and a heading.
@@ -86,7 +88,8 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.3.0...v1.4.0

@@ -8,8 +8,8 @@
     "de": "Neato-Botvac-Saugroboter über Vacuula: Reinigung, Karte, Wartung",
     "es": "Robots Neato Botvac mediante Vacuula: limpieza, mapa, mantenimiento"
   },
-  "version": "1.5.1",
-  "docker_image": "ghcr.io/gboulvin/gladys-neato-botvac:1.5.1",
+  "version": "1.6.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-neato-botvac:1.6.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-neato-botvac/main/cover.png",
   "categories": ["appliances"],
