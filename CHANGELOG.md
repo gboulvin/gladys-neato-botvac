@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-24
+
 ### Security
 
 - Runtime dependency `ws` updated to 8.23.4 (GHSA-37g9-w4hg-h9qr: memory exhaustion through unbounded automatic pong replies).
@@ -92,7 +94,8 @@ the notes of the version's GitHub Release.
 
 - Manifest: the e-mail setting uses the `string` type, the only text type the store accepts.
 
-[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/gboulvin/gladys-neato-botvac/compare/v1.4.0...v1.5.0

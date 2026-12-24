@@ -1,6 +1,6 @@
 {
   "name": "gladys-neato-botvac",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "Neato Botvac robot vacuums for Gladys Assistant, through the Vacuula server.",
   "type": "module",
