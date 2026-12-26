@@ -142,6 +142,19 @@ const PREFERENCE_OF = { bin: 'binMinutes', filter: 'filterMinutes', brush: 'brus
 const textIn = (language) => (text) => text?.[language] ?? text?.en ?? '';
 const fit = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
+// One date formatter per language, built once and reused: each holds native
+// memory the garbage collector does not see, so one per render grows the
+// container's memory.
+const dateFormats = new Map();
+function dateFormat(language) {
+  let format = dateFormats.get(language);
+  if (!format) {
+    format = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' });
+    dateFormats.set(language, format);
+  }
+  return format;
+}
+
 /** Text and color of the state, from the last snapshot of the robot. */
 export function describeState(snapshot, offline) {
   if (offline) {
@@ -532,9 +545,7 @@ async function maintenanceContent(service, { settings = {}, language }) {
   if (info.manufactured) {
     items.push({
       label: L(WIDGET_TEXT.manufactured),
-      value: new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-        new Date(info.manufactured),
-      ),
+      value: dateFormat(language).format(new Date(info.manufactured)),
       icon: 'calendar',
     });
   }
